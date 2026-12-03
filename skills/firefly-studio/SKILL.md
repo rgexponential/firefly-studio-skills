@@ -1,0 +1,54 @@
+---
+name: firefly-studio
+description: Operate Adobe Firefly (https://firefly.adobe.com) in a browser to complete single-app or multi-app creative workflows across Image, Video, Image Editor, Music, Speech, and Sound Effects. Use when the user wants to create, edit, animate, score, or narrate creative assets in Adobe Firefly or move assets between Firefly apps.
+---
+
+# Adobe Firefly Studio Operator
+
+Operate Adobe Firefly in a browser to fulfill end-to-end creative goals across Firefly's apps.
+
+## Quick Start
+
+1. **Resolve base URL**: Default to `https://firefly.adobe.com`. Override only if the user specifies another URL or `FIREFLY_BASE_URL` is set.
+2. **Open or reuse a browser tab** at the target route. Prefer reusing an existing Firefly tab so the user's signed-in session persists.
+3. **Verify authentication**: If the page redirects to an Adobe sign-in screen or shows a **Sign in** button, pause and ask the user to sign in interactively in the browser. Never request, store, or type user passwords.
+4. **Delegate to the matching app skill** for each step of the creative plan.
+
+## App Routing Map
+
+| Creative Goal | Route | Skill to Load |
+| --- | --- | --- |
+| Generate images from text or references | `/image-generate` | `firefly-image-generate` |
+| Generate videos from text or keyframes | `/video-generate` | `firefly-video-generate` |
+| Edit, fill, remove, expand, crop, or relight images | `/image-editor` | `firefly-image-editor` |
+| Assemble clips/audio on a timeline or generatively edit/upscale a video clip | `/timeline` (or **Edit** on a video) | `firefly-video-editor` |
+| Create or reference reusable Characters, Locations, and Objects (`@`-mentions) | Elements panel (`/image-generate`, `/video-generate`) | `firefly-elements` |
+| Generate background music tracks | `/generate/music` | `firefly-music-generate` |
+| Generate narration or voiceover | `/generate/speech` | `firefly-speech-generate` |
+| Generate sound effects (optionally synced to video) | `/generate/sound-effects` | `firefly-sound-effects` |
+
+Additional routes reachable from Primary navigation when needed: `/quick-actions` (Quick actions), `/boards` (Boards), and **Files** / **Generations** history.
+
+## Multi-App Orchestration Workflow
+
+1. **Plan before spending credits**:
+   - **Single-asset request**: Execute directly after verifying settings.
+   - **Multi-app or multi-variation pipeline**: State a brief step-by-step plan (apps, prompts, settings, and number of generations) and confirm if the user did not already authorize batch credit spend.
+2. **Carry assets forward via Generation history (no download/re-upload)**:
+   - Every image, edit, video, music track, speech clip, and sound effect generated in Firefly is automatically saved in **Generation history**.
+   - Reuse prior Firefly outputs by picking them directly from **Generation history** (or using in-app **Edit** / **Generate video** / **Add to timeline** actions) — do **not** download and re-upload assets that already live in Firefly.
+   - Only upload from the local device for external files the user provides, and only download when the user wants local deliverables (or if a specific control only accepts local files).
+3. **Select variations intentionally**: When a step produces multiple variations (e.g., 4 images or 4 audio tracks), inspect them via screenshot or playback metadata, pick the strongest match to the brief (or pause for user choice when the user asked to review between steps), and note which variation was chosen.
+4. **Verify & summarize deliverables**: Wait until loading overlays clear and media decodes before advancing. Report every output produced, the prompt/model/settings used, and any downloaded file names.
+5. **Handle blockers gracefully**: If a paywall, credit-limit dialog, content-policy warning, or error banner appears, stop retrying and report the exact message to the user.
+
+## Navigation & Browser Interaction Rules
+
+- **Prefer direct route navigation** (`<base-url>/image-generate`, etc.) over hunting through flyout menus; fall back to Primary navigation (`Image`, `Video`, `Audio` flyouts) when switching within the active shell.
+- **Inspect before acting** — take an accessibility snapshot of the current page before clicking or typing, because Firefly apps adapt controls per selected model.
+- **Never sleep blindly** — poll for visible controls, hidden loading indicators, and decoded media.
+
+## Deep Reference & Examples
+
+- Detailed browser interaction patterns (Shadow DOM, portaled pickers, rich prompt inputs, sliders, readiness checks): see [REFERENCE.md](REFERENCE.md).
+- Complete multi-app creative pipeline walkthroughs: see [EXAMPLES.md](EXAMPLES.md).

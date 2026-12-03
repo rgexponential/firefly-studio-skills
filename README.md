@@ -1,0 +1,151 @@
+# Firefly Studio Skills
+
+A modular, open collection of [Agent Skills](https://agentskills.io) and an operator agent profile for driving **Adobe Firefly** (`https://firefly.adobe.com`) in a browser to complete single-app and multi-app creative workflows.
+
+Works out of the box with **Claude Code**, **GitHub Copilot (VS Code & CLI)**, **OpenAI Codex**, **OpenCode**, **Cursor**, and any agent supporting the open `SKILL.md` standard.
+
+## What's Included
+
+| Skill | Surface / Route | Purpose |
+| --- | --- | --- |
+| [`firefly-studio`](./skills/firefly-studio/SKILL.md) | `https://firefly.adobe.com/` | Entry point, app routing, interactive sign-in handoff, credit safety, Generation history handoffs, and multi-app orchestration |
+| [`firefly-image-generate`](./skills/firefly-image-generate/SKILL.md) | `/image-generate` | Text-to-image, models, aspect ratios, references, Elements (`@`-mentions), history/grid review |
+| [`firefly-video-generate`](./skills/firefly-video-generate/SKILL.md) | `/video-generate` | Text-to-video and image-to-video, First/Last frames, motion controls |
+| [`firefly-image-editor`](./skills/firefly-image-editor/SKILL.md) | `/image-editor` | Prompt editing, Generative Fill, Remove, Expand, Remove Background, Crop & Rotate, Relight, Adjustments |
+| [`firefly-video-editor`](./skills/firefly-video-editor/SKILL.md) | `/timeline` & Clip Editor | Multi-track timeline assembly/export and generative clip editing (Prompt, Frames, Upscale) |
+| [`firefly-elements`](./skills/firefly-elements/SKILL.md) | Elements panel & `@`-mentions | Create, search, filter, and reference reusable Characters, Locations, and Objects |
+| [`firefly-music-generate`](./skills/firefly-music-generate/SKILL.md) | `/generate/music` | Text-to-music prompts, Vibe/Style/Purpose tags, duration controls, video sync |
+| [`firefly-speech-generate`](./skills/firefly-speech-generate/SKILL.md) | `/generate/speech` | Text-to-speech scripts, `[tone]` tags, model/language/voice selection, speed & delivery sliders |
+| [`firefly-sound-effects`](./skills/firefly-sound-effects/SKILL.md) | `/generate/sound-effects` | Text-to-sound-effects, duration control, optional video sync |
+
+Also included:
+
+- [`agents/firefly-studio-operator.agent.md`](./agents/firefly-studio-operator.agent.md) — optional dedicated operator agent profile.
+- [`skills/firefly-studio/REFERENCE.md`](./skills/firefly-studio/REFERENCE.md) — browser UI reference (Shadow DOM, portaled pickers, readiness checks).
+- [`skills/firefly-studio/EXAMPLES.md`](./skills/firefly-studio/EXAMPLES.md) — multi-app creative workflow recipes.
+
+## Quick Install
+
+### Option 1: Universal CLI (`npx skills`)
+
+Installs into Claude Code, GitHub Copilot, Codex, OpenCode, Cursor, and more in one command:
+
+```bash
+npx skills add <owner>/firefly-studio-skills
+```
+
+### Option 2: Bundled Installer Script (`install.sh`)
+
+Clone this repo and run [`install.sh`](./install.sh) for one or all harnesses:
+
+```bash
+git clone https://github.com/<owner>/firefly-studio-skills.git
+cd firefly-studio-skills
+
+# Install for a specific harness (claude | copilot | codex | opencode | cursor | agents | all)
+./install.sh --target claude
+./install.sh --target copilot
+./install.sh --target codex
+./install.sh --target opencode
+./install.sh --target cursor
+
+# Optional: symlink instead of copying (updates automatically on git pull)
+./install.sh --target all --symlink
+
+# Optional: install into the current project instead of user home
+./install.sh --target copilot --scope project
+```
+
+### Option 3: Claude Code Plugin Marketplace
+
+Inside Claude Code:
+
+```text
+/plugin marketplace add <owner>/firefly-studio-skills
+/plugin install firefly-studio-skills
+```
+
+### Option 4: Manual Copy by Harness
+
+| Harness | User-level Skills Path | Project-level Skills Path | Optional Agent Path |
+| --- | --- | --- | --- |
+| **Claude Code** | `~/.claude/skills/` | `.claude/skills/` | `~/.claude/agents/` or `.claude/agents/` |
+| **GitHub Copilot** | `~/.agents/skills/` | `.github/skills/` | `.github/agents/` |
+| **OpenAI Codex** | `~/.codex/skills/` | `.agents/skills/` | — |
+| **OpenCode** | `~/.config/opencode/skills/` | `.opencode/skills/` | — |
+| **Cursor** | `~/.cursor/skills/` | `.cursor/skills/` | — |
+
+Copy `skills/firefly-*` into the skills directory for your harness.
+
+## Browser Setup (Required)
+
+These skills drive Adobe Firefly in a real browser so your agent can inspect the live UI, pick from Generation history, and respect your Adobe account session.
+
+1. **VS Code / GitHub Copilot**: Built-in browser tools work immediately with no extra MCP setup.
+2. **Playwright MCP (works in Claude Code, Copilot CLI, Codex, OpenCode, Cursor)**: Configure Playwright MCP with a persistent `--user-data-dir` so you **only sign in to Adobe once** across sessions.
+
+### Claude Code
+
+```bash
+claude mcp add playwright -- npx -y @playwright/mcp@latest --user-data-dir ~/.firefly-browser-profile
+```
+
+### VS Code / Cursor / Generic MCP JSON
+
+```json
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest", "--user-data-dir", "~/.firefly-browser-profile"]
+    }
+  }
+}
+```
+
+### OpenAI Codex (`~/.codex/config.toml`)
+
+```toml
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@latest", "--user-data-dir", "~/.firefly-browser-profile"]
+```
+
+### OpenCode (`opencode.json`)
+
+```json
+{
+  "mcp": {
+    "playwright": {
+      "type": "local",
+      "command": ["npx", "-y", "@playwright/mcp@latest", "--user-data-dir", "~/.firefly-browser-profile"]
+    }
+  }
+}
+```
+
+## First-Run Verification
+
+1. **Sign in once**: Ask your agent: *"Open `https://firefly.adobe.com/image-generate` and check if I'm signed in."* If Firefly shows a **Sign in** button or Adobe sign-in screen, sign in interactively in the browser window — these skills never ask for, store, or type passwords.
+2. **Run a zero-credit smoke test**: *"In Firefly Image Generate, type 'Sunlit glass greenhouse' into the prompt box, verify the Generate button enables, then click Clear all."*
+3. **Run a real creative workflow**:
+   - *"Generate a cinematic 16:9 hero image of a sunlit glass greenhouse in Firefly, refine it in Image Editor, animate it in Video Generate using Generation history, and score it with a 30-second acoustic track in Music."*
+   - *"Create a reusable Character Element from my latest generated portrait, then generate 3 consistent storyboard frames using `@`-mentions."*
+   - *"Open Firefly Timeline and assemble my latest generated video, music track, and voiceover from Generation history."*
+
+## Configuration & Extensibility
+
+- **Custom Base URL**: Defaults to `https://firefly.adobe.com`. Set `FIREFLY_BASE_URL` or pass a URL in your prompt to target another deployment.
+- **Generation History First**: All assets generated or edited in Firefly are automatically stored in **Generation history** and can be picked directly across apps without downloading and re-uploading.
+- **Adding More Firefly Apps**: Add a new `skills/firefly-<app>/SKILL.md` folder and register its route in [`skills/firefly-studio/SKILL.md`](./skills/firefly-studio/SKILL.md).
+
+## Troubleshooting
+
+- **Prompted to sign in repeatedly**: Ensure your Playwright MCP config includes `--user-data-dir ~/.firefly-browser-profile` so cookies persist between sessions.
+- **Elements button or `@`-mentions not visible**: Switch to a model that supports Element references first — Elements controls hide when the active model does not support them.
+- **Timeline shows "Try sign-in again"**: `/timeline` requires an active signed-in Adobe session; sign in interactively and refresh the tab.
+- **Credit usage**: The orchestrator confirms before large multi-step batches and never loops retries on failed generations.
+
+## License
+
+[MIT](./LICENSE)

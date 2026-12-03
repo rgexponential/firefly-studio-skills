@@ -1,0 +1,46 @@
+---
+name: firefly-image-generate
+description: Generate images in Adobe Firefly at https://firefly.adobe.com/image-generate using text prompts, model selection, aspect ratios, reference images, and Elements (@-mentions). Use when the user asks to create, generate, or iterate on images in Adobe Firefly.
+---
+
+# Firefly Image Generate
+
+Generate and iterate on images at `<base-url>/image-generate` (default `https://firefly.adobe.com/image-generate`).
+
+## Quick Start
+
+1. Navigate to `https://firefly.adobe.com/image-generate` (reusing an authenticated tab if open).
+2. Wait until the prompt bar, **Generate** button, and account avatar are visible (expand the prompt bar if collapsed).
+3. Configure model and settings, enter the prompt, click **Generate**, and wait for decoded images.
+
+## Workflow
+
+1. **Inspect current settings**: Read the page accessibility snapshot to see the active model, aspect ratio, resolution/quality, and any attached references. Use **Clear all** if prior references or settings would interfere (note: **Clear all** keeps the selected model).
+2. **Choose a model (if requested)**:
+   - Open the **Model** picker (`sp-picker`).
+   - Pick from **Adobe models** or **Partner models** in the portaled dropdown menu at page scope.
+   - Re-check available settings after switching models, since resolution, aspect ratio, and reference support vary by model.
+3. **Set aspect ratio, resolution, and quality**:
+   - Open the **Aspect ratio** picker and choose the requested ratio (e.g., `16:9`, `1:1`, `9:16`, `4:3`, `3:4`). Note: attaching a reference image may lock aspect ratio to `Auto`.
+   - Set **Resolution** or **Quality** if shown for the selected model and requested by the user.
+4. **Attach references or Elements (optional)**:
+   - Use **References (N)** in the prompt bar to pick existing images directly from **Generation history** (no download/upload needed) or upload external local files, or select **Element** / type `@` in the prompt to insert a saved Element mention pill.
+5. **Enter the prompt**:
+   - Focus the prompt textbox (`Describe what you want to generate`), clear any existing draft (`Control+A`/`Meta+A` + `Backspace`), and insert the prompt text. Confirm **Generate** becomes enabled.
+6. **Generate and wait for completion**:
+   - Check the credit cost indicator if needed, then click **Generate**.
+   - Wait until loading placeholders clear **and** the generated `<img>` elements have decoded (`complete && naturalWidth > 0`).
+7. **Review and deliver**:
+   - Take a screenshot or inspect the results in the feed, history filmstrip (oldest → newest), or **Grid view** (newest-first).
+   - Click **Show details** on a thumbnail to verify prompt, model, and resolution metadata.
+   - Click **Download** on the selected result(s) when requested.
+
+## Handoffs to Other Firefly Apps
+
+- **To Image Editor**: Click **Edit** on the active result's toolbar (opens Image Editor with that image loaded) and switch to `firefly-image-editor`.
+- **To Video Generate**: Use the result's **Generate video** action (seeds the image as the start keyframe) and switch to `firefly-video-generate`.
+
+## Guardrails
+
+- Confirm before running large multi-prompt batches that consume significant generative credits.
+- If a paywall, credit limit, or content-policy banner appears, stop and report the exact message to the user.
