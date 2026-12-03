@@ -41,7 +41,7 @@ flowchart LR
 | [`firefly-image-generate`](./skills/firefly-image-generate/SKILL.md) | `/image-generate` | Text-to-image, models, aspect ratios, references, Elements (`@`-mentions), history/grid review |
 | [`firefly-video-generate`](./skills/firefly-video-generate/SKILL.md) | `/video-generate` | Text-to-video and image-to-video, First/Last frames, motion controls |
 | [`firefly-image-editor`](./skills/firefly-image-editor/SKILL.md) | `/image-editor` | Prompt editing, Generative Fill, Remove, Expand, Remove Background, Crop & Rotate, Relight, Adjustments |
-| [`firefly-video-editor`](./skills/firefly-video-editor/SKILL.md) | `/timeline` & Clip Editor | Multi-track timeline assembly/export and generative clip editing (Prompt, Frames, Upscale) |
+| [`firefly-video-editor`](./skills/firefly-video-editor/SKILL.md) | `/timeline`, Clip Editor & local ffmpeg | Multi-track timeline assembly/export, generative clip editing (Prompt, Frames, Upscale), and basic local assembly with ffmpeg when installed ([recipes](./skills/firefly-video-editor/FFMPEG.md)) |
 | [`firefly-elements`](./skills/firefly-elements/SKILL.md) | Elements panel & `@`-mentions | Create, search, filter, and reference reusable Characters, Locations, and Objects |
 | [`firefly-music-generate`](./skills/firefly-music-generate/SKILL.md) | `/generate/music` | Text-to-music prompts, Vibe/Style/Purpose tags, duration controls, video sync |
 | [`firefly-speech-generate`](./skills/firefly-speech-generate/SKILL.md) | `/generate/speech` | Text-to-speech scripts, `[tone]` tags, model/language/voice selection, speed & delivery sliders |
@@ -282,6 +282,18 @@ Windows:
 }
 ```
 
+## Optional: Local Assembly with ffmpeg
+
+If [ffmpeg](https://ffmpeg.org/download.html) is installed and your agent has a shell tool, the skills use it for **basic** assembly — joining clips, still image or slideshow + audio, adding or mixing music, voiceover, and sound effects (with ducking), trims, fades, and loudness normalization. **Advanced** edits (multi-track layouts, styled titles, results you want to keep editable in Firefly) use the Firefly Timeline. Without ffmpeg, everything goes through the Timeline.
+
+| OS | Install | Check |
+| --- | --- | --- |
+| macOS | `brew install ffmpeg` | `./install.sh --doctor` |
+| Debian / Ubuntu | `sudo apt install ffmpeg` | `./install.sh --doctor` |
+| Windows | `winget install Gyan.FFmpeg` (then open a new terminal) | `.\install.ps1 -Doctor` |
+
+The agent never installs ffmpeg without asking. Local assembly downloads the needed assets from Firefly; the assembled file is saved locally and is **not** added to Firefly Generation history.
+
 ## First-Run Verification
 
 1. **Check the browser connection**: Ask your agent: *"Check that you can control a browser for Adobe Firefly."* If it can't, it shows the setup command for your harness and offers to configure it for you.
@@ -291,6 +303,7 @@ Windows:
    - *"Generate a cinematic 16:9 hero image of a sunlit glass greenhouse in Firefly, refine it in Image Editor, animate it in Video Generate using Generation history, and score it with a 30-second acoustic track in Music."*
    - *"Create a reusable Character Element from my latest generated portrait, then generate 3 consistent storyboard frames using `@`-mentions."*
    - *"Open Firefly Timeline and assemble my latest generated video, music track, and voiceover from Generation history."*
+   - *"Join my last three generated clips into one vertical video with my latest music track underneath, using ffmpeg if it's installed."*
 
 ## Configuration & Extensibility
 

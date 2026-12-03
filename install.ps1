@@ -63,6 +63,22 @@ function Invoke-Doctor {
   }
 
   Write-Host ''
+  Write-Host 'Optional (local video/image + audio assembly):'
+  if ((Get-Command ffmpeg -ErrorAction SilentlyContinue) -and (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+    Write-Host "  [OK] $((ffmpeg -hide_banner -version 2>$null | Select-Object -First 1))"
+    $encoders = (ffmpeg -hide_banner -encoders 2>$null) -join "`n"
+    foreach ($enc in @('libx264', 'aac')) {
+      if ($encoders -match "(?m)^ [A-Z.]{6} $enc ") {
+        Write-Host "  [OK] encoder $enc"
+      } else {
+        Write-Host "  [MISSING] encoder $enc (basic assembly will fall back to the Firefly Timeline)"
+      }
+    }
+  } else {
+    Write-Host '  [INFO] ffmpeg/ffprobe not found; assembly uses the Firefly Timeline (install: winget install Gyan.FFmpeg)'
+  }
+
+  Write-Host ''
   Write-Host "Installed skills (expected $expected firefly-* skills):"
   $locations = @(
     @{ Label = 'Claude Code (user)';             Path = Join-Path $env:USERPROFILE '.claude\skills' },

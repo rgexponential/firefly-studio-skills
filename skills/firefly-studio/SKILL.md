@@ -22,7 +22,7 @@ Operate Adobe Firefly in a browser to fulfill end-to-end creative goals across F
 | Generate images from text or references | `/image-generate` | `firefly-image-generate` |
 | Generate videos from text or keyframes | `/video-generate` | `firefly-video-generate` |
 | Edit, fill, remove, expand, crop, or relight images | `/image-editor` | `firefly-image-editor` |
-| Assemble clips/audio on a timeline or generatively edit/upscale a video clip | `/timeline` (or **Edit** on a video) | `firefly-video-editor` |
+| Assemble clips/images/audio (Timeline, or local ffmpeg for basic edits) or generatively edit/upscale a video clip | `/timeline` (or **Edit** on a video) | `firefly-video-editor` |
 | Create or reference reusable Characters, Locations, and Objects (`@`-mentions) | Elements panel (`/image-generate`, `/video-generate`) | `firefly-elements` |
 | Generate background music tracks | `/generate/music` | `firefly-music-generate` |
 | Generate narration or voiceover | `/generate/speech` | `firefly-speech-generate` |
@@ -39,7 +39,8 @@ Additional routes reachable from Primary navigation when needed: `/quick-actions
 2. **Carry assets forward via Generation history (no download/re-upload)**:
    - Every image, edit, video, music track, speech clip, and sound effect generated in Firefly is automatically saved in **Generation history**.
    - Reuse prior Firefly outputs by picking them directly from **Generation history** (or using in-app **Edit** / **Generate video** / **Add to timeline** actions) — do **not** download and re-upload assets that already live in Firefly.
-   - Only upload from the local device for external files the user provides, and only download when the user wants local deliverables (or if a specific control only accepts local files).
+   - Only upload from the local device for external files the user provides, and only download when the user wants local deliverables, a specific control only accepts local files, or the final assembly runs locally with ffmpeg.
+   - **Final assembly**: For basic joins, image/slideshow + audio, music/voiceover mixing, trims, and fades, use local ffmpeg when it is installed and capable; use the Firefly Timeline for advanced multi-track edits, styled titles, or when the result should stay editable in Firefly (see `firefly-video-editor` → **Choose the Assembly Path**).
 3. **Select variations intentionally**: When a step produces multiple variations (e.g., 4 images or 4 audio tracks), inspect them via screenshot or playback metadata, pick the strongest match to the brief (or pause for user choice when the user asked to review between steps), and note which variation was chosen.
 4. **Verify & summarize deliverables**: Wait until loading overlays clear and media decodes before advancing. Report every output produced, the prompt/model/settings used, and any downloaded file names.
 5. **Handle blockers gracefully**: If a paywall, credit-limit dialog, content-policy warning, or error banner appears, stop retrying and report the exact message to the user.

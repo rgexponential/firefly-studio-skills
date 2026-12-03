@@ -1,18 +1,38 @@
 ---
 name: firefly-video-editor
-description: Edit and assemble videos in Adobe Firefly using the Timeline Video Editor (https://firefly.adobe.com/timeline) or the generative clip Video Editor (Prompt edit, Edit Frames, and Upscale). Use when the user asks to assemble clips/audio on a timeline, trim or export a video project, or generatively edit, modify frames of, or upscale a generated video clip in Adobe Firefly.
+description: Edit and assemble videos from Adobe Firefly assets using the Timeline Video Editor (https://firefly.adobe.com/timeline), the generative clip Video Editor (Prompt edit, Edit Frames, and Upscale), or a local ffmpeg for basic assembly when it is installed. Use when the user asks to assemble, stitch, or join clips, combine images or video with music, voiceover, or sound effects, trim or export a video project, or generatively edit, modify frames of, or upscale a generated video clip in Adobe Firefly.
 ---
 
 # Firefly Video Editor
 
-Adobe Firefly provides two complementary video-editing surfaces. Choose the one that matches the user's goal:
+Adobe Firefly provides two complementary video-editing surfaces, and basic assembly can also run locally with ffmpeg. Choose the one that matches the user's goal:
 
 | Goal | Surface | How to Open |
 | --- | --- | --- |
 | Assemble multiple clips, add music/speech/SFX tracks, trim, sequence, and export | **Timeline Video Editor** | Navigate to `<base-url>/timeline` (or `/timeline/new` for a fresh project), via Primary navigation **Video → Timeline**, or **Add to timeline** from a clip |
 | Generatively edit, modify specific frames of, or upscale a single generated clip | **Clip Video Editor** | Click **Edit** on a generated video result in `/video-generate` |
+| Basic assembly: join clips, image/slideshow + audio, add or mix music/voiceover/SFX, trim, fades | **Local ffmpeg** (if installed) | Shell commands in [FFMPEG.md](FFMPEG.md) |
 
 > **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
+
+## Choose the Assembly Path
+
+Generative edits (Prompt, Frames, Upscale) always use the **Clip Video Editor** — ffmpeg cannot do them. For assembly, decide before downloading anything:
+
+**Use local ffmpeg** when **all** of these hold:
+
+- You have a shell tool, and the capability check in [FFMPEG.md](FFMPEG.md#1-capability-check) passes (`ffmpeg`, `ffprobe`, `libx264`, `aac`, plus any filter the edit needs).
+- The edit is basic: joining clips in order, a still image or slideshow with audio, adding/replacing/mixing music, voiceover, or SFX (including ducking), trims, fades or simple crossfades, resizing/padding to one aspect ratio, loudness normalization.
+- A local file is an acceptable deliverable.
+
+**Use the Timeline** (Workflow A) when any of these hold:
+
+- Precise multi-track work that benefits from visual review: many overlapping audio cues, per-clip timing against narration, layered or picture-in-picture video.
+- Styled titles, text, or captions.
+- The user wants an editable project or the result kept in Firefly (local ffmpeg output is not added to Generation history).
+- The user asks for Firefly's editor, ffmpeg is missing or lacks a needed encoder/filter and the user declines installing it, or a recipe fails twice.
+
+State the chosen path in the plan; the user's preference always wins. The local path downloads the inputs, which is the one intended exception to the Generation history handoff rule.
 
 ## Workflow A: Timeline Video Editor (`/timeline`)
 

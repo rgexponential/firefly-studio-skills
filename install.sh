@@ -110,6 +110,23 @@ run_doctor() {
   fi
 
   echo ""
+  echo "Optional (local video/image + audio assembly):"
+  if command -v ffmpeg >/dev/null 2>&1 && command -v ffprobe >/dev/null 2>&1; then
+    echo "  [OK] $(ffmpeg -hide_banner -version 2>/dev/null | head -n 1)"
+    local encoders
+    encoders="$(ffmpeg -hide_banner -encoders 2>/dev/null)"
+    for enc in libx264 aac; do
+      if grep -qE "^ [A-Z.]{6} ${enc} " <<<"$encoders"; then
+        echo "  [OK] encoder ${enc}"
+      else
+        echo "  [MISSING] encoder ${enc} (basic assembly will fall back to the Firefly Timeline)"
+      fi
+    done
+  else
+    echo "  [INFO] ffmpeg/ffprobe not found; assembly uses the Firefly Timeline (install: brew install ffmpeg | sudo apt install ffmpeg)"
+  fi
+
+  echo ""
   echo "Installed skills (expected ${expected} firefly-* skills):"
   local locations=(
     "Claude Code (user)|${HOME}/.claude/skills"
