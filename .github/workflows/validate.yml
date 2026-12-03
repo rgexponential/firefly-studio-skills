@@ -1,0 +1,81 @@
+name: Validate Skills
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate JSON manifests
+        run: |
+          node -e "
+            const fs = require('fs');
+            for (const f of ['.claude-plugin/plugin.json', '.claude-plugin/marketplace.json']) {
+              JSON.parse(fs.readFileSync(f, 'utf8'));
+              console.log('Valid JSON:', f);
+            }
+          "
+
+      - name: Validate skill frontmatter and line counts
+        run: |
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const skillsDir = 'skills';
+            const dirs = fs.readdirSync(skillsDir).filter(d => fs.statSync(path.join(skillsDir, d)).isDirectory());
+            if (dirs.length === 0) throw new Error('No skills found');
+            for (const dir of dirs) {
+              const file = path.join(skillsDir, dir, 'SKILL.md');
+              const content = fs.readFileSync(file, 'utf8');
+              const lines = content.split('\n').length;
+              const match = content.match(/^---\n([\s\S]*?)\n---/);
+              if (!match) throw new Error(file + ': missing YAML frontmatter');
+              const fm = match[1];
+              const nameMatch = fm.match(/^name:\s*(.+)$/m);
+              const descMatch = fm.match(/^description:\s*(.+)$/m);
+              if (!nameMatch) throw new Error(file + ': missing name in frontmatter');
+              if (nameMatch[1].trim() !== dir) throw new Error(file + ': frontmatter name does not match directory ' + dir);
+              if (!descMatch) throw new Error(file + ': missing description in frontmatter');
+              const desc = descMatch[1].trim();
+              if (desc.length > 1024) throw new Error(file + ': description exceeds 1024 chars (' + desc.length + ')');
+              if (lines > 100) throw new Error(file + ': SKILL.md exceeds 100 lines (' + lines + ')');
+              console.log('OK:', file, '(' + lines + ' lines, desc ' + desc.length + ' chars)');
+            }
+          "
+
+      - name: Lint Markdown
+        run: npx --yes markdownlint-cli2 "**/*.md"
+
+      - name: Check for unresolved placeholders or internal URLs
+        run: |
+          if grep -rnE "<owner>|corp\.adobe\.com|firefly-stage" README.md skills/ agents/ .claude-plugin/; then
+            echo "Found unresolved placeholder or internal URL" >&2
+            exit 1
+          fi
+          echo "Clean: no placeholders or internal URLs"
+
+      - name: Smoke-test install.sh
+        run: |
+          chmod +x ./install.sh
+          ./install.sh --help >/dev/null
+          ./install.sh --doctor
+          TMPDIR="$(mktemp -d)"
+          (
+            cd "$TMPDIR"
+            "$GITHUB_WORKSPACE/install.sh" --target all --scope project
+            "$GITHUB_WORKSPACE/install.sh" --target all --scope project --uninstall
+            "$GITHUB_WORKSPACE/install.sh" --target claude --scope project --symlink
+            "$GITHUB_WORKSPACE/install.sh" --target claude --scope project --uninstall
+          )
+          rm -rf "$TMPDIR"

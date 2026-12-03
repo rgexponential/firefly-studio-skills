@@ -1,0 +1,17 @@
+{
+  "name": "firefly-studio-skills",
+  "owner": {
+    "name": "rgexponential"
+  },
+  "metadata": {
+    "description": "Modular Agent Skills for operating Adobe Firefly (https://firefly.adobe.com) in a browser.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "firefly-studio-skills",
+      "source": "./",
+      "description": "Operate Adobe Firefly across Image Generate, Video Generate, Image Editor, Video Editor, Elements, Music, Speech, and Sound Effects."
+    }
+  ]
+}

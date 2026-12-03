@@ -1,0 +1,19 @@
+{
+  "name": "firefly-studio-skills",
+  "version": "1.0.0",
+  "description": "Agent Skills and operator profile for operating Adobe Firefly (https://firefly.adobe.com) across Image, Video, Image Editor, Video Editor, Elements, Music, Speech, and Sound Effects.",
+  "repository": "https://github.com/rgexponential/firefly-studio-skills",
+  "license": "MIT",
+  "keywords": [
+    "adobe-firefly",
+    "firefly",
+    "creative-ai",
+    "agent-skills",
+    "browser-automation",
+    "image-generation",
+    "video-generation",
+    "audio-generation"
+  ],
+  "skills": "./skills",
+  "agents": "./agents"
+}
