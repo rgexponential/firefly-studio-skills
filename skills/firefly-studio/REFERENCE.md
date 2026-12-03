@@ -60,7 +60,7 @@ If a label, route, or test ID named in a skill is missing, take a fresh scoped s
 Firefly is built with Adobe Spectrum Web Components (`sp-picker`, `sp-menu-item`, `sp-slider`, `sp-action-button`, `sp-overlay`). Keep these behaviors in mind:
 
 - **Prefer accessible roles and labels** (`role="textbox"`, `role="button"`, `role="listbox"`, `role="slider"`, `role="menuitem"`, visible text) from the accessibility snapshot rather than brittle CSS classes.
-- **Generative settings popover**: On Image Generate, Video Generate, and the Image Editor prompt bar, Model, Aspect ratio, Resolution, Duration, and Audio are grouped behind a single **Generative settings** button (observed `data-testid="ugi-generative-settings-button"`; its chip shows a summary such as `16:9 • 720p • 8s`). The button **toggles** a popover, so first check whether the inner pickers are already visible (observed `ugi-aspect-ratio-picker`, `ugi-resolution-picker`, `ugi-duration-picker`) and click the button only if they are not — clicking an open popover closes it. Narrow or older layouts may show these pickers inline; use whichever is present. After changing settings, close the popover (`Escape`) and verify the summary chip.
+- **Generative settings popover**: On Image Generate, Video Generate, and the Image Editor prompt bar, Model, Aspect ratio, Resolution, Duration, and Audio are grouped behind a single **Generative settings** button (observed `data-testid="ugi-generative-settings-button"`; its chip shows a summary such as `16:9 • 720p • 8s`). The button **toggles** a popover, so first check whether the inner pickers are already visible (observed `ugi-aspect-ratio-picker`, `ugi-resolution-picker`, `ugi-duration-picker`) and click the button only if they are not — clicking an open popover closes it. Narrow or older layouts may show these pickers inline; use whichever is present. After changing settings, close the popover by clicking the **Generative settings** button again or clicking an empty area outside — `Escape` may close only the open picker menu and leave the popover covering the prompt box. Confirm the inner pickers are hidden and verify the summary chip before clicking the prompt.
 - **Portaled picker menus**: When you open a dropdown (`sp-picker`, such as the Model, Aspect Ratio, Resolution, or Language picker), its menu items are portaled to the document root inside a visible `role="listbox"` / `sp-menu-item` list. Search at page scope for the open option, not inside the trigger button.
 - **Hover + focus for nav flyouts**: In the left Primary navigation rail (`Image`, `Video`, `Audio`), hover and focus the category link to open its flyout menu before clicking a destination menu item (or navigate directly by URL).
 - **Floating prompt bar occlusion**: The prompt bar floats over the bottom of the results feed. Before clicking a result card, thumbnail, or its toolbar, scroll it to the top of the viewport (`element.scrollIntoView({ block: 'start' })`) — `scrollIntoViewIfNeeded()` can leave it underneath the bar. If a click is intercepted, scroll again rather than force-clicking.
@@ -94,11 +94,20 @@ Never treat a mounted placeholder card or an enabled toolbar button as a finishe
 
 Poll with short intervals (2–5 seconds) using targeted locator checks rather than repeated full-page snapshots.
 
+## Quick Actions (`/quick-actions/...`)
+
+Single-purpose Quick action pages (for example a product-ad B-roll or text-to-speech page) work differently from the main generate apps:
+
+- **Inputs**: Some accept only a **local upload** with no Generation history picker. Download the Firefly asset first (the one allowed exception to the Generation history rule), note its path, then upload it.
+- **Cost and models**: A run can cost a large fixed number of credits, may use partner models, and may offer no cheaper `720p` draft. Read the cost shown next to the button and get explicit approval before running.
+- **Keep the tab open**: Some pages warn that closing or navigating away during generation loses progress. Do not navigate, reload, or reuse the tab until the result appears.
+- **Fixed outputs**: Outputs may have a fixed length and shot count (e.g., an 8-second multi-shot video). Plan the edit around that length rather than assuming it can be extended.
+
 ## Downloading & Uploading Local Files
 
 - **Uploads**: Trigger the page's upload button (e.g., **Upload** → **Your device**, or a keyframe/reference drop zone) and attach the local file path through the browser's file-chooser handler. Verify the thumbnail preview appears before generating.
 - **Downloads**: Click the visible **Download** button on the target result or variation and confirm the download completes cleanly. Report the saved file path or browser download name to the user.
-- **Download verification**: Exports started inside an iframe or rendered client-side may not emit a browser automation `download` event. If no event arrives, wait for Firefly's in-app success message (for example "Your video is now downloading") and confirm a new, non-empty file appeared in the user's Downloads folder (for video, optionally check duration/codec with `ffprobe` if available).
+- **Download verification**: Exports started inside an iframe or rendered client-side may not emit a browser automation `download` event. If no event arrives, wait for Firefly's in-app success message (for example "Your video is now downloading") and confirm a new, non-empty file appeared in the user's Downloads folder (for video, optionally check duration/codec with `ffprobe` if available). If the success message appears but no file arrives, the automated browser may have blocked or aborted the download: retry once, then check the browser's download list. If it still fails and your browser tool shows network requests, the export's time-limited file URL can be fetched directly (e.g., with `curl -o`) before it expires; otherwise ask the user to click the download in their own browser window.
 
 ## Error, Credit & Paywall Handling
 

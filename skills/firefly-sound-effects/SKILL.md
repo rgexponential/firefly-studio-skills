@@ -19,16 +19,18 @@ Generate sound effects at `<base-url>/generate/sound-effects` (default `https://
 
 1. **Attach a video (optional, for Sync to video)**:
    - Pick a generated video directly from **Generation history** (no download/upload needed) or click **Upload media** for an external local video, wait for the preview to load, and use the **Video progress** slider if you need to align timing.
-2. **Enter the sound effects prompt**:
+2. **Enter the sound effects prompt** (before setting duration):
    - Focus the **Prompt** textbox, use **Clear all** (or `Control+A`/`Meta+A` + `Backspace`) to clear existing text, and enter a specific acoustic description (e.g., *"Heavy wooden door creaking open slowly in a quiet stone hallway"*).
    - Toggle **Enhance prompt** on or off if shown and requested.
-3. **Set Duration**:
-   - Inspect the **Duration** slider (`role="slider"`, `1`–`30` seconds, default `8s`) or type directly into the duration readout textbox (`8s`) until it matches the requested length.
+3. **Set Duration** (after the prompt — the duration control is disabled until a prompt is entered):
+   - Prefer the **Duration** slider (`role="slider"`, `1`–`30` seconds, default `8s`): focus the thumb and use `Home`, `End`, `ArrowLeft` / `ArrowRight` until the readout shows the target.
+   - Avoid typing into the `8s` readout textbox — it is masked with an `s` suffix, and select-all + typing can produce the wrong value (e.g., `3` became `30s`). If you must type, verify the readout afterwards and correct it with the slider.
 4. **Generate and wait**:
-   - Click **Generate** and wait until the generating indicator clears and the **visible** result panel renders **Sound 1** through **Sound 4** with waveform players (or video-synced preview when a video is attached).
+   - Click **Generate** and wait until the generating indicator clears and the **visible** result panel renders 4 variations with waveform players (or a video-synced preview when a video is attached).
+   - Count variation rows/players rather than matching exact labels — they appear as **Variation N**, **Sound N**, or **Track N** depending on layout.
 5. **Review and download**:
    - Always interact with the **visible** result container (desktop and mobile slots are both mounted).
-   - Click **Download** on the chosen variation(s) (default **Sound 1** if unspecified) and report the downloaded file(s).
+   - **Download** sits inside each variation's **Audio actions** (`…`) menu (observed `data-testid="generate-sound-effects-more-actions-button"`), not as a standalone button. Open it on the chosen variation (default the first) and choose **Download** only when a local file is needed.
 
 ## Guardrails
 

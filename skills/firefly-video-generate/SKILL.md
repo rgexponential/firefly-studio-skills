@@ -21,6 +21,7 @@ Generate text-to-video and image-to-video clips at `<base-url>/video-generate` (
 2. **Open Generative settings & choose a video model**:
    - Model, Aspect ratio, Resolution, Duration, and Audio live in the **Generative settings** popover (button named `Generative settings`; observed `data-testid="ugi-generative-settings-button"`). Check whether the popover is already open before clicking its toggle — see [REFERENCE.md](../firefly-studio/REFERENCE.md#spectrum-web-components--shadow-dom).
    - Open the **Model** picker and inspect available **Adobe models** and **Partner models** in the portaled menu at page scope.
+   - **Check the active model first** — Firefly remembers the last model used, which may be a higher-cost **Partner model** from a previous session. Read the model name and credit cost before generating. Prefer an **Adobe Firefly model** for commercial or client work unless the user asks for a specific partner model or needs a capability only a partner model offers (then say so in the plan).
    - Pick a model suited to the brief — match explicit model requests, or choose one that supports required capabilities (e.g., First/Last frame keyframes, references/Elements, requested duration, or native audio).
    - Re-inspect controls after changing models — supported aspect ratios, resolutions, quality/effort modes, durations, audio options, and keyframe/reference slots depend on the chosen model.
 3. **Attach start/end keyframes or references (optional, for Image-to-Video)**:
@@ -33,7 +34,7 @@ Generate text-to-video and image-to-video clips at `<base-url>/video-generate` (
    - **Only** select a higher resolution, quality, or effort tier (e.g., `1080p`, `4K`, High/Pro) when the user explicitly asks for high quality or a specific resolution/quality — then pick the nearest option supported by the selected model.
    - Set **Aspect ratio** (e.g., `16:9`, `9:16`, `1:1`), **Duration**, and any camera motion or framing options requested by the user.
    - **Audio** (audio-capable models only): toggle the **Audio** switch (`role="switch"`, name `Audio`) on when the clip needs native sound — dialogue with lip sync, room tone, or ambience — which can replace a separate Speech or Sound Effects step. Write spoken lines in the prompt in quotes. Leave it off when music/voiceover will be added later on the Timeline.
-   - Close the popover and confirm the settings summary chip (e.g., `9:16 • 720p • 8s`).
+   - Close the popover explicitly (toggle the **Generative settings** button or click outside — `Escape` may close only an inner menu), confirm the inner pickers are gone, and check the summary chip (e.g., `9:16 • 720p • 8s`).
 5. **Enter the motion prompt**:
    - Focus the prompt textbox, clear existing text (`Control+A`/`Meta+A` + `Backspace`), and insert a clear description of subject motion, camera movement, and atmosphere.
 6. **Generate and wait for completion**:

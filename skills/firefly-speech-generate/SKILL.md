@@ -1,6 +1,6 @@
 ---
 name: firefly-speech-generate
-description: Generate spoken voiceovers and narration in Adobe Firefly at https://firefly.adobe.com/generate/speech with script editing, [tone] tags, model/language/voice pickers, and speed control. Use when the user asks to generate speech, voiceover, narration, or text-to-speech audio in Adobe Firefly.
+description: Generate spoken voiceovers and narration in Adobe Firefly at https://firefly.adobe.com/generate/speech with script editing, model-dependent tone tags and pauses, model/language/voice pickers, and speed control. Use when the user asks to generate speech, voiceover, narration, or text-to-speech audio in Adobe Firefly.
 ---
 
 # Firefly Speech Generate
@@ -13,7 +13,7 @@ Generate voiceovers and narration at `<base-url>/generate/speech` (default `http
 
 1. Navigate to `https://firefly.adobe.com/generate/speech` (reusing an authenticated tab if open).
 2. Wait until the script textbox, model/language pickers, voice carousel (with an active selected voice), and **Generate** button finish loading.
-3. Choose model, language, voice, and speed, enter the script (optionally with `[tone]` tags), click **Generate**, and download the speech clip.
+3. Choose model, language, voice, and speed, enter the script, click **Generate**, confirm synthesis started, and pick or download the speech clip.
 
 ## Workflow
 
@@ -21,7 +21,7 @@ Generate voiceovers and narration at `<base-url>/generate/speech` (default `http
    - After page load (and after switching **Model** or **Language**), wait until a voice is selected in the voice carousel before reading or changing voice selection.
 2. **Choose Model and Language (if requested)**:
    - Open the **Model** picker (e.g., Firefly Speech or available partner models) and pick the requested option from the portaled dropdown at page scope.
-   - Open the **Language** picker beside it and choose the target language/locale.
+   - Open the **Language** picker beside it and choose the target language/locale explicitly — avoid leaving it on **Auto detect**.
 3. **Select a Voice**:
    - Browse the voice carousel or click **View all voices** to open the full voice modal (searchable/filterable by characteristics such as gender, age, or style).
    - Select the requested voice and confirm it shows as active.
@@ -30,16 +30,16 @@ Generate voiceovers and narration at `<base-url>/generate/speech` (default `http
 5. **Enter the Script**:
    - Focus the **Script editor** textbox, clear any existing text (`Control+A`/`Meta+A` + `Backspace`), and type/insert the narration script so input events fire and enable **Generate**.
    - Stay within the character counter limit (e.g., `5000` chars).
-   - Add expressive `[tone]` tags inline or via the **Add tone** control when requested (e.g., `[warm]`, `[excited]`, `[whisper]`).
+   - **Tone tags are model- and language-dependent.** Only insert `[tone]` tags when an **Add tone** control is visible, and insert them through it. If it is absent (e.g., Firefly Speech in some locales shows only **Add text** / **Add pause**), do not type bracketed tags — they may be read aloud. Shape delivery with punctuation, sentence breaks, **Add pause**, voice choice, and **Speed**.
    - Optionally pick a **"Try a sample"** script if the user wants a quick demo.
 6. **Generate and download**:
-   - Click **Generate** (relabelled **Generate again** once a result exists).
+   - Click **Generate** (relabelled **Generate again** once a result exists), then confirm synthesis actually started (a processing message such as "We are processing your audio" or a generating indicator). With **Auto detect**, the first click may only resolve the language; if nothing is processing after a few seconds, click **Generate** once more — never click twice while processing is visible.
    - Wait for the generating indicator to clear and the **visible** speech result panel (showing the waveform player and `voice · language · speed` caption) to appear.
-   - Click **Download** on the visible result panel and report the downloaded file plus voice/language/speed used.
+   - Report the voice/language/speed used. Click **Download** on the visible result panel only when a local file is needed; Firefly apps can pick the clip from **Generation history**.
 
 ## Handoffs to Other Firefly Apps
 
-- Combine the downloaded voiceover with video from `firefly-video-generate` and music from `firefly-music-generate`.
+- Pick the voiceover from **Generation history** in `firefly-video-editor` (`/timeline`), or combine it with video from `firefly-video-generate` and music from `firefly-music-generate`.
 
 ## Guardrails
 

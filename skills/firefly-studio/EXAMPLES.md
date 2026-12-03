@@ -21,11 +21,11 @@ Concrete examples showing how to chain Firefly skills together for real creative
    - Wait until a `<video>` element is mounted in the newest result card with loaded metadata (`duration > 0`).
 4. **Score with background music** (`firefly-music-generate`):
    - Navigate to `https://firefly.adobe.com/generate/music`.
-   - Prompt: *"Warm acoustic guitar and soft piano, calm morning cafe mood, gentle minimalist groove, instrumental."*
+   - Click **Clear prompt** to remove the pre-filled sample, then fill the three tag slots: vibe *calm, warm*; style *acoustic guitar and soft piano, minimalist*; purpose *morning cafe product video*.
    - Set Duration to the desired length (e.g., `0:30`), generate, and audition/select the best track (saved in **Generation history**).
 5. **Record narration** (`firefly-speech-generate`):
    - Navigate to `https://firefly.adobe.com/generate/speech`.
-   - Enter script: *"[warm] Start your morning slow. Crafted for the moments that matter."*
+   - Enter script: *"Start your morning slow. Crafted for the moments that matter."* (add a `[warm]` tone through **Add tone** only if that control is offered for the chosen model and language).
    - Pick a natural voice in the user's target language, set speed to `1.0x`, and generate.
 6. **Assemble & deliver** (`firefly-video-editor`):
    - **Basic (local ffmpeg available)**: Download the clip, music, and narration, then use [FFMPEG.md](../firefly-video-editor/FFMPEG.md) recipes — voiceover starting at 1 s with the music ducked under it, fade in/out, loudness normalize — and verify the output with `ffprobe`.

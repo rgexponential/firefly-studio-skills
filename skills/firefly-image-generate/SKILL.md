@@ -21,6 +21,7 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
 2. **Open Generative settings & choose an appropriate model**:
    - Model, Aspect ratio, and Resolution live in the **Generative settings** popover (button named `Generative settings`; observed `data-testid="ugi-generative-settings-button"`). It toggles, so click it only if the inner pickers are not already visible — see [REFERENCE.md](../firefly-studio/REFERENCE.md#spectrum-web-components--shadow-dom).
    - Open the **Model** picker and inspect available **Adobe models** and **Partner models** at page scope.
+   - **Check the active model first** — Firefly remembers the last model used, which may be a higher-cost **Partner model** from a previous session. Read the model name and credit cost before generating. Prefer an **Adobe Firefly model** for commercial or client work unless the user asks for a specific partner model or needs a capability only a partner model offers (then say so in the plan).
    - Select the model that best fits the user's request — match explicit model requests, or pick a model supporting required capabilities (e.g., Elements `@`-mentions, image references, photorealism, typography, or stylized art).
    - Re-check available settings after switching models, since resolution, quality/effort, aspect ratio, and reference support vary by model.
 3. **Set aspect ratio, resolution, and quality (default to `720p` / standard)**:
@@ -32,7 +33,7 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
 5. **Enter the prompt**:
    - Focus the prompt textbox (`Describe what you want to generate`), clear any existing draft (`Control+A`/`Meta+A` + `Backspace`), and insert the prompt text. Confirm **Generate** becomes enabled.
 6. **Generate and wait for completion**:
-   - Close the settings popover, confirm the summary chip (e.g., `16:9 • 720p`), check the credit cost indicator if needed, then click **Generate** (observed `data-testid="ugi-generate-button"`).
+   - **Close the settings popover explicitly** before touching the prompt: `Escape` may close only the inner picker menu and leave the popover open, where it intercepts prompt clicks. Click the **Generative settings** button again (or click an empty area outside), confirm the inner pickers are gone, then confirm the summary chip (e.g., `16:9 • 720p`), check the credit cost indicator if needed, then click **Generate** (observed `data-testid="ugi-generate-button"`).
    - Wait until loading placeholders clear **and** the generated `<img>` elements in the **newest** result card have decoded (`complete && naturalWidth > 0`).
 7. **Review and deliver**:
    - Take a screenshot or inspect the results in the feed, history filmstrip (oldest → newest), or **Grid view** (newest-first).

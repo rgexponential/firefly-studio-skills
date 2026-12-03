@@ -37,18 +37,23 @@ State the chosen path in the plan; the user's preference always wins. The local 
 ## Workflow A: Timeline Video Editor (`/timeline`)
 
 1. Navigate to `https://firefly.adobe.com/timeline` (or `/timeline/new` to start a blank project). Timeline requires a signed-in Adobe account — if the page shows **Sign in** or **Try sign-in again**, pause for the user to sign in interactively.
-2. Wait for the editor shell and timeline workspace to finish loading past **Loading timelines…**.
+2. Wait for the editor shell and timeline workspace to finish loading past **Loading timelines…**. On `/timeline/new`, a **New project** dialog appears first — confirm it with **Create project**.
 3. **Mind the iframe boundary**: The editor workspace is rendered inside an embedded iframe. The left rail (**Project media**, **Generation history**), player, tracks, **Zoom in/out**, and the export popover (including its **Download video** button) live **inside the iframe** — use a frame locator. The top bar's **Download** / **Share** triggers and project title live in the **outer page**.
 4. **Pick the project context**: Prefer opening the user's existing project (or the one created earlier in this pipeline) from the timelines list. A brand-new project starts with an empty **Project media** panel; that is expected — switch to the **Generation history** tab in the editor's left rail to see every generated clip, image, and audio track.
 5. **Add media to the timeline**:
+   - **Drop the first video clip before setting the frame size**: **Change aspect ratio** stays disabled until the timeline has media, and the first clip sets the canvas ratio — so drop a clip with the target ratio (e.g., `9:16`) first, then adjust if needed.
    - Drag previously generated or edited videos, images, music, speech, and sound effects from **Generation history** onto a track (no download/upload needed), or use **Add to timeline** from a clip. Upload from the local device only for external files.
    - **Before appending each additional clip, click Zoom out** until the end of the last clip sits comfortably inside the visible timeline (well left of the viewport edge). Drop the new clip just after that end so it snaps to the end of the sequence; verify its start time in the clip inspector or ruler.
 6. **Arrange and refine**:
+   - **Click and drag by position when overlays block locators**: Clip labels on the timeline are covered by the clip's media layer, so a locator `.click()` on the label can time out. Click or drag the clip body at the centre of its bounding box instead. Inside the editor iframe, add the iframe's own bounding-box offset to element coordinates when using page-level mouse actions.
+   - **Additional audio tracks**: The "Drag music, speech, and sound effects" drop zone only exists while there is no audio track. After the first audio track exists, drop the next audio clip **just below the lowest audio track** to create a new track.
+   - **Align audio starts**: Audio dropped from Generation history may not snap to `00:00`. Check its start in the ruler or inspector and drag it horizontally to align with the video start or the intended cue.
    - Place clips on video/audio tracks, trim clip start/end edges, reorder sequence, and adjust audio levels or timing to match narration and music.
    - Preview playback using the player controls to verify pacing and transitions.
 7. **Export / Download**:
    - Click **Download** in the outer page; the export popover opens **inside the editor iframe**. Choose **Resolution**/**Quality** only if the user asked (otherwise keep defaults, `720p`-class where offered), then click **Download video**.
    - Verify completion by waiting for the in-editor success message (e.g., "Your video is now downloading") **and** confirming a new non-empty `.mp4` in the user's Downloads folder. The browser automation `download` event may never fire for this export, so do not block on it alone.
+   - **Captions**: **Create captions from main track** works only when the speech is part of the main video track (for example clips with native **Audio**). With a voiceover on a separate audio track, the option stays disabled. In that case, either mux the voiceover into the video first (see [FFMPEG.md](FFMPEG.md) "Replace the soundtrack") and use that file as the main track, or tell the user to add captions in their publishing tool.
    - If the popover warns about an empty timeline, missing media, or media still processing, resolve that first instead of retrying.
 
 ## Workflow B: Generative Clip Video Editor (From `/video-generate`)

@@ -28,7 +28,7 @@ Operate Adobe Firefly in a browser to fulfill end-to-end creative goals across F
 | Generate narration or voiceover | `/generate/speech` | `firefly-speech-generate` |
 | Generate sound effects (optionally synced to video) | `/generate/sound-effects` | `firefly-sound-effects` |
 
-Additional routes reachable from Primary navigation when needed: `/quick-actions` (Quick actions), `/boards` (Boards), and **Files** / **Generations** history.
+Additional routes reachable from Primary navigation when needed: `/quick-actions` (Quick actions — read [REFERENCE.md](REFERENCE.md#quick-actions-quick-actions) first: local-upload inputs, high fixed credit costs, keep the tab open), `/boards` (Boards), and **Files** / **Generations** history.
 
 ## Multi-App Orchestration Workflow
 
