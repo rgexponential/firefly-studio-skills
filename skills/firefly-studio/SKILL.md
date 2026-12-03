@@ -48,8 +48,11 @@ Additional routes reachable from Primary navigation when needed: `/quick-actions
 - **Prefer direct route navigation** (`<base-url>/image-generate`, etc.) over hunting through flyout menus; fall back to Primary navigation (`Image`, `Video`, `Audio` flyouts) when switching within the active shell.
 - **Inspect before acting** — take an accessibility snapshot of the current page before clicking or typing, because Firefly apps adapt controls per selected model.
 - **Never sleep blindly** — poll for visible controls, hidden loading indicators, and decoded media.
+- **Let sign-in redirects settle** — Firefly can paint and then redirect to Adobe sign-in a few seconds later; wait until the URL stays on the Firefly host before clicking, and only pause for the user if a sign-in form remains.
+- **Expect the UI to evolve** — locate controls by role and accessible name first, visible text second, and `data-testid` hints last. Labels and test IDs in these skills are observed hints; if one is missing, find the equivalent control, continue, and tell the user what changed.
+- **Recover, don't restart** — if the browser tab is lost mid-pipeline, reopen the route or project URL; finished work persists in **Generation history** and cloud-saved Timeline projects.
 
 ## Deep Reference & Examples
 
-- Detailed browser interaction patterns (Shadow DOM, portaled pickers, rich prompt inputs, sliders, readiness checks): see [REFERENCE.md](REFERENCE.md).
+- Detailed browser interaction patterns (auth settling, resilient locators, Shadow DOM, iframes, the Generative settings popover, portaled pickers, rich prompt inputs, sliders, readiness checks, download verification, tab recovery): see [REFERENCE.md](REFERENCE.md).
 - Complete multi-app creative pipeline walkthroughs: see [EXAMPLES.md](EXAMPLES.md).

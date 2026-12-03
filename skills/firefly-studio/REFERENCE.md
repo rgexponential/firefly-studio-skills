@@ -5,20 +5,38 @@ Shared UI mechanics that apply across Adobe Firefly web apps (`https://firefly.a
 ## Authentication & Session Readiness
 
 1. Navigate to the target route (`https://firefly.adobe.com/image-generate`, etc.) and wait for the page load event.
-2. Confirm the URL is on the Firefly host (not an Adobe authentication host) and no **Sign in** button is blocking generation.
-3. Confirm the signed-in profile avatar is visible in the top navigation bar.
-4. If the user is signed out or redirected to sign in (initially or mid-session after token expiry):
-   - Do **not** ask for credentials or attempt scripted sign-in.
+2. **Let auth settle before interacting**: Firefly may paint its UI shell first and then redirect to an Adobe sign-in host (for example `auth.services.adobe.com` or `*.adobelogin.com`) a few seconds later, including federated/SSO "Loading, please wait…" hops that return on their own. Poll the URL for ~5–30 seconds until it stays on the Firefly host before clicking anything — a click that lands mid-redirect will time out.
+3. Confirm the URL is on the Firefly host (not an Adobe authentication host) and no **Sign in** button is blocking generation.
+4. Confirm the signed-in profile avatar is visible in the top navigation bar.
+5. If the user is signed out or a sign-in form **stays** visible (initially or mid-session after token expiry):
+   - Do **not** ask for credentials or attempt scripted sign-in. Do not treat a transient loading/redirect screen as a sign-in request.
    - Save the current step/prompt in your notes, ask the user to complete sign-in in the open browser window, and resume from the same step once the Firefly workspace is visible.
    - Reuse that same browser tab/context (and encourage a persistent browser profile such as Playwright MCP `--user-data-dir`) so the session persists across runs.
+
+## Locating Controls (Resilient to UI Changes)
+
+Firefly's web UI evolves frequently. Locate controls in this order and never depend on a single brittle hook:
+
+1. **Role + accessible name** (`getByRole('button', { name: 'Generative settings' })`, `getByRole('switch', { name: 'Audio' })`, `getByRole('textbox')`).
+2. **Visible text or label** (`getByText('Download video')`, `getByLabel('Prompt')`).
+3. **`data-testid` hints** mentioned in these skills (for example `ugi-generate-button`). Treat them as *observed hints that may be renamed*; use them only when role/label is ambiguous.
+4. **Never** rely on CSS classes, DOM depth, `nth-child`, or pixel coordinates except as a last resort for canvas/timeline drag targets.
+
+If a label, route, or test ID named in a skill is missing, take a fresh scoped snapshot, find the equivalent control by role/text, continue, and tell the user the UI differed from the skill so the skill can be updated.
+
+**Shadow DOM**: Playwright locators (`getByRole`, `getByText`, `getByTestId`, CSS locators) pierce open shadow roots, but raw `document.querySelectorAll(...)` / `textContent` inside `page.evaluate` do **not** — they silently miss content inside Firefly's web components. Prefer locators over in-page DOM scripting.
+
+**Iframes**: Some apps (notably the Timeline editor) render their workspace inside an embedded iframe. Use a frame locator for controls inside it; the outer shell (top navigation, top-level **Download**/**Share** triggers) stays in the main page.
 
 ## Spectrum Web Components & Shadow DOM
 
 Firefly is built with Adobe Spectrum Web Components (`sp-picker`, `sp-menu-item`, `sp-slider`, `sp-action-button`, `sp-overlay`). Keep these behaviors in mind:
 
 - **Prefer accessible roles and labels** (`role="textbox"`, `role="button"`, `role="listbox"`, `role="slider"`, `role="menuitem"`, visible text) from the accessibility snapshot rather than brittle CSS classes.
+- **Generative settings popover**: On Image Generate, Video Generate, and the Image Editor prompt bar, Model, Aspect ratio, Resolution, Duration, and Audio are grouped behind a single **Generative settings** button (observed `data-testid="ugi-generative-settings-button"`; its chip shows a summary such as `16:9 • 720p • 8s`). The button **toggles** a popover, so first check whether the inner pickers are already visible (observed `ugi-aspect-ratio-picker`, `ugi-resolution-picker`, `ugi-duration-picker`) and click the button only if they are not — clicking an open popover closes it. Narrow or older layouts may show these pickers inline; use whichever is present. After changing settings, close the popover (`Escape`) and verify the summary chip.
 - **Portaled picker menus**: When you open a dropdown (`sp-picker`, such as the Model, Aspect Ratio, Resolution, or Language picker), its menu items are portaled to the document root inside a visible `role="listbox"` / `sp-menu-item` list. Search at page scope for the open option, not inside the trigger button.
 - **Hover + focus for nav flyouts**: In the left Primary navigation rail (`Image`, `Video`, `Audio`), hover and focus the category link to open its flyout menu before clicking a destination menu item (or navigate directly by URL).
+- **Floating prompt bar occlusion**: The prompt bar floats over the bottom of the results feed. Before clicking a result card, thumbnail, or its toolbar, scroll it to the top of the viewport (`element.scrollIntoView({ block: 'start' })`) — `scrollIntoViewIfNeeded()` can leave it underneath the bar. If a click is intercepted, scroll again rather than force-clicking.
 - **Responsive dual slots**: Audio quick-action pages mount both a desktop and a mobile result container and hide one via CSS. Always target the **visible** result container.
 
 ## Prompt & Script Entry
@@ -40,20 +58,28 @@ Firefly is built with Adobe Spectrum Web Components (`sp-picker`, `sp-menu-item`
 
 ## Waiting for Generations to Complete
 
-Never treat a mounted placeholder card as a finished asset:
+Never treat a mounted placeholder card or an enabled toolbar button as a finished asset. Scope every check to the **specific result card** you generated (usually the newest), not the whole page:
 
 - **Images**: Wait for any loading spinner/gradient overlay to disappear **and** verify the rendered `<img>` has `complete === true && naturalWidth > 0`. Typical wait: 10–45 seconds.
-- **Videos**: Wait for the generating overlay to clear **and** verify the video poster/element is ready for playback. Typical wait: 45–180 seconds depending on model and duration.
-- **Image Editor edits**: Wait for the in-progress gradient overlay to disappear and the updated canvas/image to settle. Typical wait: 10–60 seconds.
+- **Videos**: Wait until a `<video>` element is mounted **inside the target result card** and its metadata has loaded (`readyState >= 1` and `duration > 0`). Do **not** use the **Download** button's enabled state — it can be enabled while the clip is still rendering. Typical wait: 45–180 seconds depending on model and duration.
+- **Image Editor edits**: Wait for the in-progress gradient overlay to disappear, the canvas to settle, and a new selected entry to appear in the **Media history** strip (the header title also updates to the edit). Typical wait: 10–60 seconds.
 - **Audio (Music, Speech, Sound Effects)**: Wait for the generating indicator to clear and the waveform player(s) + Download button(s) to become visible. Typical wait: 15–90 seconds.
+
+Poll with short intervals (2–5 seconds) using targeted locator checks rather than repeated full-page snapshots.
 
 ## Downloading & Uploading Local Files
 
 - **Uploads**: Trigger the page's upload button (e.g., **Upload** → **Your device**, or a keyframe/reference drop zone) and attach the local file path through the browser's file-chooser handler. Verify the thumbnail preview appears before generating.
 - **Downloads**: Click the visible **Download** button on the target result or variation and confirm the download completes cleanly. Report the saved file path or browser download name to the user.
+- **Download verification**: Exports started inside an iframe or rendered client-side may not emit a browser automation `download` event. If no event arrives, wait for Firefly's in-app success message (for example "Your video is now downloading") and confirm a new, non-empty file appeared in the user's Downloads folder (for video, optionally check duration/codec with `ffprobe` if available).
 
 ## Error, Credit & Paywall Handling
 
 - **Cost indicator**: Check the credit cost or free daily generations indicator next to **Generate** before kicking off expensive or multi-step runs.
 - **Paywall / quota reached**: If an upgrade or paywall dialog opens, stop immediately and inform the user.
 - **Generation failure / policy block**: Read the exact text from the error banner or toast. If it's a content-guideline or prompt issue, suggest a revised prompt and confirm before retrying; if it's a transient network error, retry at most once unless asked.
+
+## Snapshot Hygiene & Tab Recovery
+
+- **Keep snapshots small**: Firefly feeds and editors produce very large accessibility snapshots. Prefer targeted locator queries scoped to the prompt bar, the newest result card, or the active panel; take a full snapshot only when you need to rediscover the page layout.
+- **Lost tab or page handle**: If the browser tab/page handle closes or expires during a long wait, do not restart the pipeline. Reopen the same route (or Timeline project URL); finished and in-progress generations persist in **Generation history**, and Timeline projects are saved to the cloud. Resume from the last verified step instead of regenerating.

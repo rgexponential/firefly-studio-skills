@@ -16,12 +16,13 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
 ## Workflow
 
 1. **Inspect current settings**: Read the page accessibility snapshot to see the active model, aspect ratio, resolution/quality, and any attached references. Use **Clear all** if prior references or settings would interfere (note: **Clear all** keeps the selected model).
-2. **Choose an appropriate model**:
-   - Open the **Model** picker (`sp-picker`) and inspect available **Adobe models** and **Partner models** at page scope.
+2. **Open Generative settings & choose an appropriate model**:
+   - Model, Aspect ratio, and Resolution live in the **Generative settings** popover (button named `Generative settings`; observed `data-testid="ugi-generative-settings-button"`). It toggles, so click it only if the inner pickers are not already visible — see [REFERENCE.md](../firefly-studio/REFERENCE.md#spectrum-web-components--shadow-dom).
+   - Open the **Model** picker and inspect available **Adobe models** and **Partner models** at page scope.
    - Select the model that best fits the user's request — match explicit model requests, or pick a model supporting required capabilities (e.g., Elements `@`-mentions, image references, photorealism, typography, or stylized art).
    - Re-check available settings after switching models, since resolution, quality/effort, aspect ratio, and reference support vary by model.
 3. **Set aspect ratio, resolution, and quality (default to `720p` / standard)**:
-   - Open the **Aspect ratio** picker and choose the requested ratio (e.g., `16:9`, `1:1`, `9:16`, `4:3`, `3:4`). Note: attaching a reference image may lock aspect ratio to `Auto`.
+   - Open the **Aspect ratio** picker (observed `data-testid="ugi-aspect-ratio-picker"`) and choose the requested ratio (e.g., `16:9`, `1:1`, `9:16`, `4:3`, `3:4`). Note: attaching a reference image may lock aspect ratio to `Auto`.
    - **Default to `720p`** (or the nearest standard/default resolution and effort tier if the model does not list `720p`) to keep generations fast and credit-efficient.
    - **Only** choose a higher resolution, quality, or effort setting (e.g., `1080p`, `2K`, `4K`, High/Ultra) when the user explicitly asks for high quality or a specific resolution/quality — then pick the nearest option supported by the selected model.
 4. **Attach references or Elements (optional)**:
@@ -29,8 +30,8 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
 5. **Enter the prompt**:
    - Focus the prompt textbox (`Describe what you want to generate`), clear any existing draft (`Control+A`/`Meta+A` + `Backspace`), and insert the prompt text. Confirm **Generate** becomes enabled.
 6. **Generate and wait for completion**:
-   - Check the credit cost indicator if needed, then click **Generate**.
-   - Wait until loading placeholders clear **and** the generated `<img>` elements have decoded (`complete && naturalWidth > 0`).
+   - Close the settings popover, confirm the summary chip (e.g., `16:9 • 720p`), check the credit cost indicator if needed, then click **Generate** (observed `data-testid="ugi-generate-button"`).
+   - Wait until loading placeholders clear **and** the generated `<img>` elements in the **newest** result card have decoded (`complete && naturalWidth > 0`).
 7. **Review and deliver**:
    - Take a screenshot or inspect the results in the feed, history filmstrip (oldest → newest), or **Grid view** (newest-first).
    - Click **Show details** on a thumbnail to verify prompt, model, and resolution metadata.
@@ -38,7 +39,7 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
 
 ## Handoffs to Other Firefly Apps
 
-- **To Image Editor**: Click **Edit** on the active result's toolbar (opens Image Editor with that image loaded) and switch to `firefly-image-editor`.
+- **To Image Editor**: Scroll the result card to the top of the viewport, then click **Edit** on its toolbar (observed `data-testid="toolbar-image-editor"`; opens Image Editor with that image loaded) and switch to `firefly-image-editor`.
 - **To Video Generate**: Use the result's **Generate video** action (seeds the image as the start keyframe) and switch to `firefly-video-generate`.
 
 ## Guardrails

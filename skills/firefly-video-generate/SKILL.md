@@ -16,25 +16,30 @@ Generate text-to-video and image-to-video clips at `<base-url>/video-generate` (
 ## Workflow
 
 1. **Inspect current settings**: Read the page accessibility snapshot to confirm video mode is active and check any pre-seeded keyframes or settings. Use **Clear all** to reset old prompts/keyframes (keeps the selected model).
-2. **Choose an appropriate video model**:
-   - Open the **Model** picker (`sp-picker`) and inspect available **Adobe models** and **Partner models** in the portaled menu at page scope.
+2. **Open Generative settings & choose a video model**:
+   - Model, Aspect ratio, Resolution, Duration, and Audio live in the **Generative settings** popover (button named `Generative settings`; observed `data-testid="ugi-generative-settings-button"`). Check whether the popover is already open before clicking its toggle — see [REFERENCE.md](../firefly-studio/REFERENCE.md#spectrum-web-components--shadow-dom).
+   - Open the **Model** picker and inspect available **Adobe models** and **Partner models** in the portaled menu at page scope.
    - Pick a model suited to the brief — match explicit model requests, or choose one that supports required capabilities (e.g., First/Last frame keyframes, references/Elements, requested duration, or native audio).
-   - Re-inspect controls after changing models — supported aspect ratios, resolutions, quality/effort modes, durations, audio options, and keyframe slots depend on the chosen model.
-3. **Attach start/end keyframes (optional, for Image-to-Video)**:
+   - Re-inspect controls after changing models — supported aspect ratios, resolutions, quality/effort modes, durations, audio options, and keyframe/reference slots depend on the chosen model.
+3. **Attach start/end keyframes or references (optional, for Image-to-Video)**:
    - Click **Add First frame** (and optionally **Add Last frame**) or **References (N)** to pick a generated or edited image directly from **Generation history** (no download/upload needed), reuse one seeded via **Generate video**, or upload an external local file.
-   - Wait for the keyframe thumbnail to finish attaching before generating.
+   - **Sample from generation** (when offered in the keyframe/reference menu): starts an eyedropper that picks a frame from a result already in the feed — including **generated videos**, which keeps the same person, product, or room consistent across sequential clips. Scroll the target result card to the top of the viewport (`scrollIntoView({ block: 'start' })`) before clicking so the floating prompt bar does not cover it.
+   - Some models do not allow **References** and **First/Last frames** together (or limit the number of each). If a slot disappears or is disabled after attaching one, choose the input that matters most or switch models.
+   - Wait for the keyframe/reference thumbnail to finish attaching before generating (attaching a keyframe may force aspect ratio to `Auto`).
 4. **Configure video settings (default to `720p`)**:
    - **Default to `720p` resolution** (and standard quality/effort) to conserve credits and render time.
    - **Only** select a higher resolution, quality, or effort tier (e.g., `1080p`, `4K`, High/Pro) when the user explicitly asks for high quality or a specific resolution/quality — then pick the nearest option supported by the selected model.
    - Set **Aspect ratio** (e.g., `16:9`, `9:16`, `1:1`), **Duration**, and any camera motion or framing options requested by the user.
+   - **Audio** (audio-capable models only): toggle the **Audio** switch (`role="switch"`, name `Audio`) on when the clip needs native sound — dialogue with lip sync, room tone, or ambience — which can replace a separate Speech or Sound Effects step. Write spoken lines in the prompt in quotes. Leave it off when music/voiceover will be added later on the Timeline.
+   - Close the popover and confirm the settings summary chip (e.g., `9:16 • 720p • 8s`).
 5. **Enter the motion prompt**:
    - Focus the prompt textbox, clear existing text (`Control+A`/`Meta+A` + `Backspace`), and insert a clear description of subject motion, camera movement, and atmosphere.
 6. **Generate and wait for completion**:
    - Video generation consumes more credits and takes longer than image generation (typically 45–180 seconds).
-   - Click **Generate** and wait until the generating overlay disappears and the video result/poster has decoded (`complete && naturalWidth > 0` on the preview or ready video element).
+   - Click **Generate** (observed `data-testid="ugi-generate-button"`), then watch the **newest result card**: it is complete only when a `<video>` element is mounted inside that card and its metadata has loaded (`readyState >= 1`, `duration > 0`). Do **not** treat an enabled **Download** button as completion — it can be enabled while the clip is still rendering.
 7. **Review and download**:
    - Capture a screenshot of the completed video card or inspect details via **Show details** in the history strip / **Grid view**.
-   - Click **Download** to save the `.mp4` when requested.
+   - Click **Download** on that card (observed `data-testid="toolbar-media-download"`) to save the `.mp4` only when the user wants a local file.
 
 ## Handoffs to Other Firefly Apps
 

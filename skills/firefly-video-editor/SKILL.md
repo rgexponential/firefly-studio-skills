@@ -15,14 +15,19 @@ Adobe Firefly provides two complementary video-editing surfaces. Choose the one 
 ## Workflow A: Timeline Video Editor (`/timeline`)
 
 1. Navigate to `https://firefly.adobe.com/timeline` (or `/timeline/new` to start a blank project). Timeline requires a signed-in Adobe account — if the page shows **Sign in** or **Try sign-in again**, pause for the user to sign in interactively.
-2. Wait for the editor shell and timeline workspace (embedded in its editor frame) to finish loading past **Loading timelines…**.
-3. **Add media to the timeline**:
-   - Pick previously generated or edited videos, images, music, speech, and sound effects directly from **Generation history** (no download/upload needed), or use **Add to timeline** from a clip. Upload from the local device only for external files.
-4. **Arrange and refine**:
+2. Wait for the editor shell and timeline workspace to finish loading past **Loading timelines…**.
+3. **Mind the iframe boundary**: The editor workspace is rendered inside an embedded iframe. The left rail (**Project media**, **Generation history**), player, tracks, **Zoom in/out**, and the export popover (including its **Download video** button) live **inside the iframe** — use a frame locator. The top bar's **Download** / **Share** triggers and project title live in the **outer page**.
+4. **Pick the project context**: Prefer opening the user's existing project (or the one created earlier in this pipeline) from the timelines list. A brand-new project starts with an empty **Project media** panel; that is expected — switch to the **Generation history** tab in the editor's left rail to see every generated clip, image, and audio track.
+5. **Add media to the timeline**:
+   - Drag previously generated or edited videos, images, music, speech, and sound effects from **Generation history** onto a track (no download/upload needed), or use **Add to timeline** from a clip. Upload from the local device only for external files.
+   - **Before appending each additional clip, click Zoom out** until the end of the last clip sits comfortably inside the visible timeline (well left of the viewport edge). Drop the new clip just after that end so it snaps to the end of the sequence; verify its start time in the clip inspector or ruler.
+6. **Arrange and refine**:
    - Place clips on video/audio tracks, trim clip start/end edges, reorder sequence, and adjust audio levels or timing to match narration and music.
    - Preview playback using the player controls to verify pacing and transitions.
-5. **Export / Download**:
-   - Click **Export** / **Download**, choose the requested resolution/format if prompted, wait for rendering to finish, and confirm the exported video file.
+7. **Export / Download**:
+   - Click **Download** in the outer page; the export popover opens **inside the editor iframe**. Choose **Resolution**/**Quality** only if the user asked (otherwise keep defaults, `720p`-class where offered), then click **Download video**.
+   - Verify completion by waiting for the in-editor success message (e.g., "Your video is now downloading") **and** confirming a new non-empty `.mp4` in the user's Downloads folder. The browser automation `download` event may never fire for this export, so do not block on it alone.
+   - If the popover warns about an empty timeline, missing media, or media still processing, resolve that first instead of retrying.
 
 ## Workflow B: Generative Clip Video Editor (From `/video-generate`)
 
@@ -37,3 +42,4 @@ Adobe Firefly provides two complementary video-editing surfaces. Choose the one 
 
 - Dismiss any upsell/credit banner before clicking editor mode controls so overlays do not intercept clicks.
 - Generative video edits and upscales consume significant generative credits — verify mode, model, and prompt before clicking **Generate**.
+- Timeline projects save automatically to the cloud. If the browser tab is lost, reopen the project URL and continue from the last verified edit.

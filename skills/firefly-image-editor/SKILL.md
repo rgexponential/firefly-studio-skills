@@ -26,7 +26,7 @@ Inspect the editor toolbar via accessibility snapshot to see the tools available
 
 | Goal | Tool | How to Operate |
 | --- | --- | --- |
-| Natural-language edit | **Prompt** | Expand the prompt bar if collapsed, pick a model if desired, clear & enter the edit instruction, click **Generate**. |
+| Natural-language edit | **Prompt** | Expand the prompt bar if collapsed, pick a model (and aspect ratio if needed) in the **Generative settings** popover, clear & enter the edit instruction, click **Generate**. |
 | Add or replace a region | **Generative Fill / Insert** | Select the brush/mask tool, paint or select the target area, enter a prompt describing what to insert, click **Generate**. |
 | Erase unwanted objects | **Remove / Erase** | Paint over the unwanted object and click **Remove** / **Generate**. |
 | Extend canvas / change ratio | **Expand** | Select **Expand**, pick an aspect ratio or drag corner handles, optionally add a prompt, click **Generate**. |
@@ -37,7 +37,7 @@ Inspect the editor toolbar via accessibility snapshot to see the tools available
 
 ## Waiting & Verification
 
-1. After triggering any generative edit, wait for the in-progress gradient overlay to appear (if applicable) and then **completely disappear** (typically 10–60 seconds).
+1. After triggering any generative edit, wait for the in-progress gradient overlay or progress bar to appear (if applicable) and then **completely disappear** (typically 10–60 seconds). Confirm completion structurally: a new entry is added and selected (`pressed`) in the **Media history** strip, and the header title updates to reflect the edit.
 2. Take a screenshot of the canvas to verify the edit visually matches the user's request.
 3. Use **Undo** / **Redo** in the editor header if an edit misses the mark before trying a refined instruction.
 4. Click **Download** in the header to save the final edited image.

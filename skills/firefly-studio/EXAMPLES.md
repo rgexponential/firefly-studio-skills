@@ -18,7 +18,7 @@ Concrete examples showing how to chain Firefly skills together for real creative
 3. **Animate into a video** (`firefly-video-generate`):
    - Click **Generate video** / **Image to video** from the edited result, or navigate to `/video-generate` and pick the edited hero image directly from **Generation history** as the First frame (no download/upload needed).
    - Prompt: *"Slow cinematic push-in toward the ceramic mug, gentle steam rising from hot coffee, soft shifting morning sunlight."*
-   - Wait for the video generation overlay to clear and verify playback readiness.
+   - Wait until a `<video>` element is mounted in the newest result card with loaded metadata (`duration > 0`).
 4. **Score with background music** (`firefly-music-generate`):
    - Navigate to `https://firefly.adobe.com/generate/music`.
    - Prompt: *"Warm acoustic guitar and soft piano, calm morning cafe mood, gentle minimalist groove, instrumental."*
@@ -48,3 +48,13 @@ Concrete examples showing how to chain Firefly skills together for real creative
 3. Select the generated video from **Generation history** (or upload if using an external local clip) to sync sound effects to it.
 4. Prompt: *"Heavy ocean waves crashing against wet rocky cliffs, salty wind, seagulls distant."*
 5. Generate, review the 4 synced sound variations, and download if local output is requested.
+
+## Example 4: Multi-Shot UGC Ad with Native Audio (Image → Video × 3 → Timeline)
+
+**User goal**: *"Make a 20-second vertical UGC-style ad of a creator talking about our water bottle in her kitchen."*
+
+1. **Establish the look** (`firefly-image-generate`): Generate a `9:16` selfie-style still of the creator holding the bottle in her kitchen, pick the strongest variation.
+2. **Shot 1** (`firefly-video-generate`): Pick the still from **Generation history** as **First frame**. In **Generative settings**, choose an audio-capable model, keep `720p`, set `9:16` and the longest suitable duration, and turn **Audio** on. Prompt with the spoken line in quotes (e.g., *She smiles at the camera and says, "Okay, I'm obsessed with this bottle."*). Wait for the `<video>` to mount in the newest card.
+3. **Shots 2–3**: For continuity, use **Sample from generation** (when offered) on the previous clip to take a frame as the next **First frame**, so the same person and kitchen carry over. Scroll that card to the top of the viewport before sampling. If the model rejects References together with First/Last frames, keep only the First frame.
+4. **Assemble** (`firefly-video-editor`): Open `/timeline`, switch the left rail to **Generation history**, and drag the three clips onto the video track in order — clicking **Zoom out** before each append so the sequence end stays in view. Native audio travels with each clip, so no separate Speech track is needed (optionally add a quiet `firefly-music-generate` bed).
+5. **Export**: Click **Download** (outer page) → **Download video** (inside the editor iframe), then confirm the success message and the new `.mp4` in the Downloads folder.
