@@ -1,8 +1,37 @@
 # Firefly Studio Skills
 
+[![Validate Skills](https://github.com/rgexponential/firefly-studio-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/rgexponential/firefly-studio-skills/actions/workflows/validate.yml)
+[![Release](https://img.shields.io/github/v/tag/rgexponential/firefly-studio-skills?label=release)](https://github.com/rgexponential/firefly-studio-skills/tags)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 A modular, open collection of [Agent Skills](https://agentskills.io) and an operator agent profile for driving **Adobe Firefly** (`https://firefly.adobe.com`) in a browser to complete single-app and multi-app creative workflows.
 
 Works out of the box with **Claude Code**, **GitHub Copilot (VS Code & CLI)**, **OpenAI Codex**, **OpenCode**, **Cursor**, and any agent supporting the open `SKILL.md` standard.
+
+## How It Works
+
+Every asset generated or edited in Firefly is saved automatically in **Generation history**, so your agent can chain apps without downloading and re-uploading intermediate files:
+
+```mermaid
+flowchart LR
+  P["Creative Brief"] --> O["firefly-studio<br/>(Orchestrator)"]
+  O --> IG["/image-generate<br/>Image Generate"]
+  IG --> IE["/image-editor<br/>Image Editor"]
+  IE --> VG["/video-generate<br/>Video Generate"]
+  O --> EL["Elements<br/>@Characters / Objects"]
+  EL -.-> IG
+  EL -.-> VG
+  O --> MU["/generate/music<br/>Music"]
+  O --> SP["/generate/speech<br/>Speech"]
+  O --> FX["/generate/sound-effects<br/>Sound Effects"]
+  VG --> GH[("Generation History")]
+  MU --> GH
+  SP --> GH
+  FX --> GH
+  GH --> TL["/timeline<br/>Video Editor & Export"]
+```
+
+> **Tip:** Want to embed a recorded screen capture of your own workflow? Drop a 20-second `docs/demo.gif` into the repo and reference it here (`![Firefly Studio Skills Demo](./docs/demo.gif)`).
 
 ## What's Included
 
@@ -31,16 +60,21 @@ Also included:
 Installs into Claude Code, GitHub Copilot, Codex, OpenCode, Cursor, and more in one command:
 
 ```bash
-npx skills add <owner>/firefly-studio-skills
+npx skills add rgexponential/firefly-studio-skills
 ```
 
 ### Option 2: Bundled Installer Script (`install.sh`)
 
-Clone this repo and run [`install.sh`](./install.sh) for one or all harnesses:
+Clone this repo (or pin a release tag like `v1.0.0`) and run [`install.sh`](./install.sh) for one or all harnesses:
 
 ```bash
-git clone https://github.com/<owner>/firefly-studio-skills.git
+git clone https://github.com/rgexponential/firefly-studio-skills.git
+# Or pin a specific release:
+# git clone --branch v1.0.0 https://github.com/rgexponential/firefly-studio-skills.git
 cd firefly-studio-skills
+
+# Check prerequisites (Node/npx, browser profile) and installed harnesses
+./install.sh --doctor
 
 # Install for a specific harness (claude | copilot | codex | opencode | cursor | agents | all)
 ./install.sh --target claude
@@ -61,7 +95,7 @@ cd firefly-studio-skills
 Inside Claude Code:
 
 ```text
-/plugin marketplace add <owner>/firefly-studio-skills
+/plugin marketplace add rgexponential/firefly-studio-skills
 /plugin install firefly-studio-skills
 ```
 
