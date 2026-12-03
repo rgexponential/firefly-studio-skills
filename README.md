@@ -65,14 +65,14 @@ npx skills add rgexponential/firefly-studio-skills
 
 ### Option 2: Bundled Installer Script (`install.sh` / `install.ps1`)
 
-Clone this repo (or pin a release tag like `v1.0.0`) and run the installer for your OS:
+Clone this repo (or pin a tag from [Releases](https://github.com/rgexponential/firefly-studio-skills/releases), e.g. `v0.0.2`) and run the installer for your OS:
 
 #### macOS / Linux
 
 ```bash
 git clone https://github.com/rgexponential/firefly-studio-skills.git
 # Or pin a specific release:
-# git clone --branch v1.0.0 https://github.com/rgexponential/firefly-studio-skills.git
+# git clone --branch v0.0.2 https://github.com/rgexponential/firefly-studio-skills.git
 cd firefly-studio-skills
 
 # Check prerequisites (Node/npx, browser profile) and installed harnesses
@@ -97,7 +97,7 @@ cd firefly-studio-skills
 ```powershell
 git clone https://github.com/rgexponential/firefly-studio-skills.git
 # Or pin a specific release:
-# git clone --branch v1.0.0 https://github.com/rgexponential/firefly-studio-skills.git
+# git clone --branch v0.0.2 https://github.com/rgexponential/firefly-studio-skills.git
 cd firefly-studio-skills
 
 # Check prerequisites (Node/npx, browser profile) and installed harnesses
@@ -139,6 +139,31 @@ Inside Claude Code:
 | **Cursor** | `~/.cursor/skills/` | `%USERPROFILE%\.cursor\skills\` | `.cursor/skills/` | — |
 
 Copy `skills/firefly-*` into the skills directory for your harness.
+
+## Updating Installed Skills
+
+Firefly's web UI evolves, so pull skill updates regularly. Updating only replaces skill files — your browser profile and Firefly sign-in are untouched. Run the update for the method you installed with, then **restart your agent session** so the harness reloads the skills.
+
+| Installed with | macOS / Linux | Windows (PowerShell) |
+| --- | --- | --- |
+| `npx skills` | `npx skills update` | `npx skills update` |
+| `install.sh` / `install.ps1` (copy) | `cd firefly-studio-skills && git pull && ./install.sh --target all` | `cd firefly-studio-skills; git pull; .\install.ps1 -Target all` |
+| `install.sh --symlink` | `cd firefly-studio-skills && git pull` | — |
+| Claude Code plugin | `claude plugin marketplace update firefly-studio-skills && claude plugin update firefly-studio-skills@firefly-studio-skills` | same command |
+| Manual copy | Delete the old `firefly-*` skill folders, then copy the new `skills/firefly-*` | same |
+
+Notes:
+
+- **`npx skills`**: add `-g` to update user-level (global) installs only, `-p` for project installs only, or `-y` to skip the scope prompt.
+- **Installer scripts**: re-run with the **same** `--target` / `--scope` (or `-Target` / `-Scope`) you originally used; existing Firefly skills are replaced in place. Use `./install.sh --doctor` (or `.\install.ps1 -Doctor`) to see where they are installed.
+- **Pinned release**: switch tags, then re-run the installer:
+
+  ```bash
+  git fetch --tags && git checkout <tag>   # e.g. v0.0.2
+  ./install.sh --target all
+  ```
+
+- **Claude Code plugin**: you can also run `/plugin` inside Claude Code and update from the **Installed** tab. Restart Claude Code to apply.
 
 ## Browser Setup (Required)
 
@@ -260,3 +285,8 @@ Windows:
 ## Maintainer & License
 
 Maintained by **[@rgexponential](https://github.com/rgexponential)** · Licensed under [MIT](./LICENSE).
+
+### Release Checklist (Maintainers)
+
+1. Bump `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` — Claude Code plugin users only receive updates when this version changes.
+2. Commit, then tag and publish: `git tag -a vX.Y.Z -m "..." && git push origin main vX.Y.Z && gh release create vX.Y.Z --generate-notes`.
