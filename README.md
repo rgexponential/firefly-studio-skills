@@ -6,7 +6,7 @@
 
 A modular, open collection of [Agent Skills](https://agentskills.io) and an operator agent profile for driving **Adobe Firefly** (`https://firefly.adobe.com`) in a browser to complete single-app and multi-app creative workflows.
 
-Works out of the box with **Claude Code**, **GitHub Copilot (VS Code & CLI)**, **OpenAI Codex**, **OpenCode**, **Cursor**, and any agent supporting the open `SKILL.md` standard.
+Maintained by **[@rgexponential](https://github.com/rgexponential)** · Works on **macOS**, **Linux**, and **Windows** with **Claude Code**, **GitHub Copilot (VS Code & CLI)**, **OpenAI Codex**, **OpenCode**, **Cursor**, and any agent supporting the open `SKILL.md` standard.
 
 ## How It Works
 
@@ -63,9 +63,11 @@ Installs into Claude Code, GitHub Copilot, Codex, OpenCode, Cursor, and more in 
 npx skills add rgexponential/firefly-studio-skills
 ```
 
-### Option 2: Bundled Installer Script (`install.sh`)
+### Option 2: Bundled Installer Script (`install.sh` / `install.ps1`)
 
-Clone this repo (or pin a release tag like `v1.0.0`) and run [`install.sh`](./install.sh) for one or all harnesses:
+Clone this repo (or pin a release tag like `v1.0.0`) and run the installer for your OS:
+
+#### macOS / Linux
 
 ```bash
 git clone https://github.com/rgexponential/firefly-studio-skills.git
@@ -90,6 +92,33 @@ cd firefly-studio-skills
 ./install.sh --target copilot --scope project
 ```
 
+#### Windows (PowerShell)
+
+```powershell
+git clone https://github.com/rgexponential/firefly-studio-skills.git
+# Or pin a specific release:
+# git clone --branch v1.0.0 https://github.com/rgexponential/firefly-studio-skills.git
+cd firefly-studio-skills
+
+# Check prerequisites (Node/npx, browser profile) and installed harnesses
+.\install.ps1 -Doctor
+
+# Install for a specific harness (claude | copilot | codex | opencode | cursor | agents | all)
+.\install.ps1 -Target claude
+.\install.ps1 -Target copilot
+.\install.ps1 -Target codex
+.\install.ps1 -Target opencode
+.\install.ps1 -Target cursor
+
+# Optional: install into the current project instead of user home
+.\install.ps1 -Target copilot -Scope project
+
+# Optional: uninstall
+.\install.ps1 -Target all -Uninstall
+```
+
+> **Windows execution policy note:** If PowerShell blocks local scripts, run once for the current session: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
+
 ### Option 3: Claude Code Plugin Marketplace
 
 Inside Claude Code:
@@ -101,13 +130,13 @@ Inside Claude Code:
 
 ### Option 4: Manual Copy by Harness
 
-| Harness | User-level Skills Path | Project-level Skills Path | Optional Agent Path |
-| --- | --- | --- | --- |
-| **Claude Code** | `~/.claude/skills/` | `.claude/skills/` | `~/.claude/agents/` or `.claude/agents/` |
-| **GitHub Copilot** | `~/.agents/skills/` | `.github/skills/` | `.github/agents/` |
-| **OpenAI Codex** | `~/.codex/skills/` | `.agents/skills/` | — |
-| **OpenCode** | `~/.config/opencode/skills/` | `.opencode/skills/` | — |
-| **Cursor** | `~/.cursor/skills/` | `.cursor/skills/` | — |
+| Harness | macOS / Linux (User) | Windows (User) | Project-level Skills Path | Optional Agent Path |
+| --- | --- | --- | --- | --- |
+| **Claude Code** | `~/.claude/skills/` | `%USERPROFILE%\.claude\skills\` | `.claude/skills/` | `.claude/agents/` |
+| **GitHub Copilot** | `~/.agents/skills/` | `%USERPROFILE%\.agents\skills\` | `.github/skills/` | `.github/agents/` |
+| **OpenAI Codex** | `~/.codex/skills/` | `%USERPROFILE%\.codex\skills\` | `.agents/skills/` | — |
+| **OpenCode** | `~/.config/opencode/skills/` | `%USERPROFILE%\.config\opencode\skills\` | `.opencode/skills/` | — |
+| **Cursor** | `~/.cursor/skills/` | `%USERPROFILE%\.cursor\skills\` | `.cursor/skills/` | — |
 
 Copy `skills/firefly-*` into the skills directory for your harness.
 
@@ -115,16 +144,26 @@ Copy `skills/firefly-*` into the skills directory for your harness.
 
 These skills drive Adobe Firefly in a real browser so your agent can inspect the live UI, pick from Generation history, and respect your Adobe account session.
 
-1. **VS Code / GitHub Copilot**: Built-in browser tools work immediately with no extra MCP setup.
+1. **VS Code / GitHub Copilot**: Built-in browser tools work immediately on macOS, Linux, and Windows with no extra MCP setup.
 2. **Playwright MCP (works in Claude Code, Copilot CLI, Codex, OpenCode, Cursor)**: Configure Playwright MCP with a persistent `--user-data-dir` so you **only sign in to Adobe once** across sessions.
 
 ### Claude Code
+
+macOS / Linux:
 
 ```bash
 claude mcp add playwright -- npx -y @playwright/mcp@latest --user-data-dir ~/.firefly-browser-profile
 ```
 
+Windows (PowerShell):
+
+```powershell
+claude mcp add playwright -- cmd /c npx -y @playwright/mcp@latest --user-data-dir "$env:USERPROFILE\.firefly-browser-profile"
+```
+
 ### VS Code / Cursor / Generic MCP JSON
+
+macOS / Linux:
 
 ```json
 {
@@ -137,7 +176,22 @@ claude mcp add playwright -- npx -y @playwright/mcp@latest --user-data-dir ~/.fi
 }
 ```
 
-### OpenAI Codex (`~/.codex/config.toml`)
+Windows (`C:\\Users\\<you>\\.firefly-browser-profile`):
+
+```json
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@playwright/mcp@latest", "--user-data-dir", "C:\\Users\\<you>\\.firefly-browser-profile"]
+    }
+  }
+}
+```
+
+### OpenAI Codex (`~/.codex/config.toml` or `%USERPROFILE%\.codex\config.toml`)
+
+macOS / Linux:
 
 ```toml
 [mcp_servers.playwright]
@@ -145,7 +199,17 @@ command = "npx"
 args = ["-y", "@playwright/mcp@latest", "--user-data-dir", "~/.firefly-browser-profile"]
 ```
 
+Windows:
+
+```toml
+[mcp_servers.playwright]
+command = "cmd"
+args = ["/c", "npx", "-y", "@playwright/mcp@latest", "--user-data-dir", "C:\\Users\\<you>\\.firefly-browser-profile"]
+```
+
 ### OpenCode (`opencode.json`)
+
+macOS / Linux:
 
 ```json
 {
@@ -153,6 +217,19 @@ args = ["-y", "@playwright/mcp@latest", "--user-data-dir", "~/.firefly-browser-p
     "playwright": {
       "type": "local",
       "command": ["npx", "-y", "@playwright/mcp@latest", "--user-data-dir", "~/.firefly-browser-profile"]
+    }
+  }
+}
+```
+
+Windows:
+
+```json
+{
+  "mcp": {
+    "playwright": {
+      "type": "local",
+      "command": ["cmd", "/c", "npx", "-y", "@playwright/mcp@latest", "--user-data-dir", "C:\\Users\\<you>\\.firefly-browser-profile"]
     }
   }
 }
@@ -180,6 +257,6 @@ args = ["-y", "@playwright/mcp@latest", "--user-data-dir", "~/.firefly-browser-p
 - **Timeline shows "Try sign-in again"**: `/timeline` requires an active signed-in Adobe session; sign in interactively and refresh the tab.
 - **Credit usage**: The orchestrator confirms before large multi-step batches and never loops retries on failed generations.
 
-## License
+## Maintainer & License
 
-[MIT](./LICENSE)
+Maintained by **[@rgexponential](https://github.com/rgexponential)** · Licensed under [MIT](./LICENSE).
