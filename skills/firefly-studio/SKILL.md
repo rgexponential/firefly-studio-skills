@@ -31,9 +31,10 @@ Additional routes reachable from Primary navigation when needed: `/quick-actions
 
 ## Multi-App Orchestration Workflow
 
-1. **Plan before spending credits**:
+1. **Plan before spending credits & pick sensible defaults**:
    - **Single-asset request**: Execute directly after verifying settings.
-   - **Multi-app or multi-variation pipeline**: State a brief step-by-step plan (apps, prompts, settings, and number of generations) and confirm if the user did not already authorize batch credit spend.
+   - **Multi-app or multi-variation pipeline**: State a brief step-by-step plan (apps, models, prompts, settings, and number of generations) and confirm if the user did not already authorize batch credit spend.
+   - **Model & quality defaults**: Pick an appropriate model for each image/video task based on required capabilities (keyframes, Elements, references, style). Default to **`720p`** (or standard resolution/effort); only step up to the nearest higher resolution, quality, or effort tier when the user explicitly asks for high quality or a specific tier.
 2. **Carry assets forward via Generation history (no download/re-upload)**:
    - Every image, edit, video, music track, speech clip, and sound effect generated in Firefly is automatically saved in **Generation history**.
    - Reuse prior Firefly outputs by picking them directly from **Generation history** (or using in-app **Edit** / **Generate video** / **Add to timeline** actions) — do **not** download and re-upload assets that already live in Firefly.

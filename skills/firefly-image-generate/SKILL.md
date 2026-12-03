@@ -16,13 +16,14 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
 ## Workflow
 
 1. **Inspect current settings**: Read the page accessibility snapshot to see the active model, aspect ratio, resolution/quality, and any attached references. Use **Clear all** if prior references or settings would interfere (note: **Clear all** keeps the selected model).
-2. **Choose a model (if requested)**:
-   - Open the **Model** picker (`sp-picker`).
-   - Pick from **Adobe models** or **Partner models** in the portaled dropdown menu at page scope.
-   - Re-check available settings after switching models, since resolution, aspect ratio, and reference support vary by model.
-3. **Set aspect ratio, resolution, and quality**:
+2. **Choose an appropriate model**:
+   - Open the **Model** picker (`sp-picker`) and inspect available **Adobe models** and **Partner models** at page scope.
+   - Select the model that best fits the user's request — match explicit model requests, or pick a model supporting required capabilities (e.g., Elements `@`-mentions, image references, photorealism, typography, or stylized art).
+   - Re-check available settings after switching models, since resolution, quality/effort, aspect ratio, and reference support vary by model.
+3. **Set aspect ratio, resolution, and quality (default to `720p` / standard)**:
    - Open the **Aspect ratio** picker and choose the requested ratio (e.g., `16:9`, `1:1`, `9:16`, `4:3`, `3:4`). Note: attaching a reference image may lock aspect ratio to `Auto`.
-   - Set **Resolution** or **Quality** if shown for the selected model and requested by the user.
+   - **Default to `720p`** (or the nearest standard/default resolution and effort tier if the model does not list `720p`) to keep generations fast and credit-efficient.
+   - **Only** choose a higher resolution, quality, or effort setting (e.g., `1080p`, `2K`, `4K`, High/Ultra) when the user explicitly asks for high quality or a specific resolution/quality — then pick the nearest option supported by the selected model.
 4. **Attach references or Elements (optional)**:
    - Use **References (N)** in the prompt bar to pick existing images directly from **Generation history** (no download/upload needed) or upload external local files, or select **Element** / type `@` in the prompt to insert a saved Element mention pill.
 5. **Enter the prompt**:
