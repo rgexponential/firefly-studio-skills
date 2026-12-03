@@ -170,23 +170,43 @@ Notes:
 These skills drive Adobe Firefly in a real browser so your agent can inspect the live UI, pick from Generation history, and respect your Adobe account session.
 
 1. **VS Code / GitHub Copilot**: Built-in browser tools work immediately on macOS, Linux, and Windows with no extra MCP setup.
-2. **Playwright MCP (works in Claude Code, Copilot CLI, Codex, OpenCode, Cursor)**: Configure Playwright MCP with a persistent `--user-data-dir` so you **only sign in to Adobe once** across sessions.
+2. **Playwright MCP (works in Claude Code, Copilot CLI, Codex, OpenCode, Cursor)**: Configure Playwright MCP with a persistent `--user-data-dir` so you **only sign in to Adobe once** across sessions. Requires Node.js 18+ (`node --version`).
+
+> **Automatic check:** Before any Firefly task, the skills verify that a browser-control tool is connected. If none is found, the agent stops, shows the setup command for your harness and OS, and **offers to configure it for you** (only with your consent). After setup, restart your agent session so the MCP server loads.
+>
+> **Paths in JSON/TOML:** Config files do not expand `~` or `$HOME`. Use an absolute path — `/Users/<you>/...` on macOS, `/home/<you>/...` on Linux, `C:\\Users\\<you>\\...` on Windows (backslashes escaped inside JSON/TOML strings).
 
 ### Claude Code
 
 macOS / Linux:
 
 ```bash
-claude mcp add playwright -- npx -y @playwright/mcp@latest --user-data-dir ~/.firefly-browser-profile
+claude mcp add -s user playwright -- npx -y @playwright/mcp@latest --user-data-dir "$HOME/.firefly-browser-profile"
 ```
 
 Windows (PowerShell):
 
 ```powershell
-claude mcp add playwright -- cmd /c npx -y @playwright/mcp@latest --user-data-dir "$env:USERPROFILE\.firefly-browser-profile"
+claude mcp add -s user playwright -- cmd /c npx -y @playwright/mcp@latest --user-data-dir "$env:USERPROFILE\.firefly-browser-profile"
+```
+
+### GitHub Copilot CLI
+
+macOS / Linux:
+
+```bash
+copilot mcp add playwright -- npx -y @playwright/mcp@latest --user-data-dir "$HOME/.firefly-browser-profile"
+```
+
+Windows (PowerShell):
+
+```powershell
+copilot mcp add playwright -- cmd /c npx -y @playwright/mcp@latest --user-data-dir "$env:USERPROFILE\.firefly-browser-profile"
 ```
 
 ### VS Code / Cursor / Generic MCP JSON
+
+VS Code can also add it from a terminal: `code --add-mcp '{"name":"playwright","command":"npx","args":["-y","@playwright/mcp@latest","--user-data-dir","/Users/<you>/.firefly-browser-profile"]}'`.
 
 macOS / Linux:
 
@@ -195,7 +215,7 @@ macOS / Linux:
   "mcpServers": {
     "playwright": {
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest", "--user-data-dir", "~/.firefly-browser-profile"]
+      "args": ["-y", "@playwright/mcp@latest", "--user-data-dir", "/Users/<you>/.firefly-browser-profile"]
     }
   }
 }
@@ -216,12 +236,14 @@ Windows (`C:\\Users\\<you>\\.firefly-browser-profile`):
 
 ### OpenAI Codex (`~/.codex/config.toml` or `%USERPROFILE%\.codex\config.toml`)
 
+CLI shortcut: `codex mcp add playwright -- npx -y @playwright/mcp@latest --user-data-dir "$HOME/.firefly-browser-profile"`. Or edit the config file directly.
+
 macOS / Linux:
 
 ```toml
 [mcp_servers.playwright]
 command = "npx"
-args = ["-y", "@playwright/mcp@latest", "--user-data-dir", "~/.firefly-browser-profile"]
+args = ["-y", "@playwright/mcp@latest", "--user-data-dir", "/Users/<you>/.firefly-browser-profile"]
 ```
 
 Windows:
@@ -241,7 +263,7 @@ macOS / Linux:
   "mcp": {
     "playwright": {
       "type": "local",
-      "command": ["npx", "-y", "@playwright/mcp@latest", "--user-data-dir", "~/.firefly-browser-profile"]
+      "command": ["npx", "-y", "@playwright/mcp@latest", "--user-data-dir", "/Users/<you>/.firefly-browser-profile"]
     }
   }
 }
@@ -262,9 +284,10 @@ Windows:
 
 ## First-Run Verification
 
-1. **Sign in once**: Ask your agent: *"Open `https://firefly.adobe.com/image-generate` and check if I'm signed in."* If Firefly shows a **Sign in** button or Adobe sign-in screen, sign in interactively in the browser window — these skills never ask for, store, or type passwords.
-2. **Run a zero-credit smoke test**: *"In Firefly Image Generate, type 'Sunlit glass greenhouse' into the prompt box, verify the Generate button enables, then click Clear all."*
-3. **Run a real creative workflow**:
+1. **Check the browser connection**: Ask your agent: *"Check that you can control a browser for Adobe Firefly."* If it can't, it shows the setup command for your harness and offers to configure it for you.
+2. **Sign in once**: Ask your agent: *"Open `https://firefly.adobe.com/image-generate` and check if I'm signed in."* If Firefly shows a **Sign in** button or Adobe sign-in screen, sign in interactively in the browser window — these skills never ask for, store, or type passwords.
+3. **Run a zero-credit smoke test**: *"In Firefly Image Generate, type 'Sunlit glass greenhouse' into the prompt box, verify the Generate button enables, then click Clear all."*
+4. **Run a real creative workflow**:
    - *"Generate a cinematic 16:9 hero image of a sunlit glass greenhouse in Firefly, refine it in Image Editor, animate it in Video Generate using Generation history, and score it with a 30-second acoustic track in Music."*
    - *"Create a reusable Character Element from my latest generated portrait, then generate 3 consistent storyboard frames using `@`-mentions."*
    - *"Open Firefly Timeline and assemble my latest generated video, music track, and voiceover from Generation history."*
@@ -277,7 +300,8 @@ Windows:
 
 ## Troubleshooting
 
-- **Prompted to sign in repeatedly**: Ensure your Playwright MCP config includes `--user-data-dir ~/.firefly-browser-profile` so cookies persist between sessions.
+- **Prompted to sign in repeatedly**: Ensure your Playwright MCP config includes `--user-data-dir` with an **absolute** profile path (see [Browser Setup](#browser-setup-required)) so cookies persist between sessions.
+- **Agent reports no browser tool**: Add Playwright MCP for your harness (see [Browser Setup](#browser-setup-required)) or let the agent configure it when it offers, then restart the agent session. Run `./install.sh --doctor` (or `.\install.ps1 -Doctor`) to confirm Node.js/`npx` are available.
 - **Elements button or `@`-mentions not visible**: Switch to a model that supports Element references first — Elements controls hide when the active model does not support them.
 - **Timeline shows "Try sign-in again"**: `/timeline` requires an active signed-in Adobe session; sign in interactively and refresh the tab.
 - **Credit usage**: The orchestrator confirms before large multi-step batches and never loops retries on failed generations.

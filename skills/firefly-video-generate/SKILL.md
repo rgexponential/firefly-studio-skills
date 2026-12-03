@@ -9,6 +9,8 @@ Generate text-to-video and image-to-video clips at `<base-url>/video-generate` (
 
 ## Quick Start
 
+> **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
+
 1. Navigate to `https://firefly.adobe.com/video-generate` (or enter via **Generate video** from an image in Image Generate / Image Editor).
 2. Wait until the prompt bar, **Generate** button, and account avatar are visible (expand the prompt bar if collapsed).
 3. Configure model, keyframes (optional), aspect ratio, resolution, and duration, enter the motion prompt, and click **Generate**.

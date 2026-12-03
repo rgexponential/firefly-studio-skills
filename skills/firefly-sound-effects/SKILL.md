@@ -9,6 +9,8 @@ Generate sound effects at `<base-url>/generate/sound-effects` (default `https://
 
 ## Quick Start
 
+> **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
+
 1. Navigate to `https://firefly.adobe.com/generate/sound-effects` (reusing an authenticated tab if open).
 2. Wait until the prompt textbox, **Duration** slider, and **Generate** button are visible.
 3. Optionally upload a video to **Sync to video**, enter the SFX prompt, adjust duration/enhance-prompt, click **Generate**, and download from the 4 generated variations.

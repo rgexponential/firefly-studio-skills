@@ -9,6 +9,8 @@ Generate original music tracks at `<base-url>/generate/music` (default `https://
 
 ## Quick Start
 
+> **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
+
 1. Navigate to `https://firefly.adobe.com/generate/music` (reusing an authenticated tab if open).
 2. Wait until the prompt textbox, **Vibe/Style/Purpose** tags, duration controls, and **Generate** button are visible.
 3. Enter a music prompt (and optional tags or synced video), set the desired duration, click **Generate**, wait for the generated tracks, and download the chosen track(s).

@@ -9,6 +9,8 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
 
 ## Quick Start
 
+> **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
+
 1. Navigate to `https://firefly.adobe.com/image-generate` (reusing an authenticated tab if open).
 2. Wait until the prompt bar, **Generate** button, and account avatar are visible (expand the prompt bar if collapsed).
 3. Configure model and settings, enter the prompt, click **Generate**, and wait for decoded images.

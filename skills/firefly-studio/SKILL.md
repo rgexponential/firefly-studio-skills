@@ -9,6 +9,7 @@ Operate Adobe Firefly in a browser to fulfill end-to-end creative goals across F
 
 ## Quick Start
 
+0. **Verify the browser connection first**: Confirm a browser-control tool is available and can open the base URL. If not, stop, show the user the setup command for their harness/OS, and ask whether to set it up automatically — see [Browser Connection Preflight](REFERENCE.md#browser-connection-preflight).
 1. **Resolve base URL**: Default to `https://firefly.adobe.com`. Override only if the user specifies another URL or `FIREFLY_BASE_URL` is set.
 2. **Open or reuse a browser tab** at the target route. Prefer reusing an existing Firefly tab so the user's signed-in session persists.
 3. **Verify authentication**: If the page redirects to an Adobe sign-in screen or shows a **Sign in** button, pause and ask the user to sign in interactively in the browser. Never request, store, or type user passwords.
@@ -54,5 +55,5 @@ Additional routes reachable from Primary navigation when needed: `/quick-actions
 
 ## Deep Reference & Examples
 
-- Detailed browser interaction patterns (auth settling, resilient locators, Shadow DOM, iframes, the Generative settings popover, portaled pickers, rich prompt inputs, sliders, readiness checks, download verification, tab recovery): see [REFERENCE.md](REFERENCE.md).
+- Detailed browser interaction patterns (browser connection preflight, auth settling, resilient locators, Shadow DOM, iframes, the Generative settings popover, portaled pickers, rich prompt inputs, sliders, readiness checks, download verification, tab recovery): see [REFERENCE.md](REFERENCE.md).
 - Complete multi-app creative pipeline walkthroughs: see [EXAMPLES.md](EXAMPLES.md).

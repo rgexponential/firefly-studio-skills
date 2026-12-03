@@ -12,6 +12,8 @@ Adobe Firefly provides two complementary video-editing surfaces. Choose the one 
 | Assemble multiple clips, add music/speech/SFX tracks, trim, sequence, and export | **Timeline Video Editor** | Navigate to `<base-url>/timeline` (or `/timeline/new` for a fresh project), via Primary navigation **Video → Timeline**, or **Add to timeline** from a clip |
 | Generatively edit, modify specific frames of, or upscale a single generated clip | **Clip Video Editor** | Click **Edit** on a generated video result in `/video-generate` |
 
+> **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
+
 ## Workflow A: Timeline Video Editor (`/timeline`)
 
 1. Navigate to `https://firefly.adobe.com/timeline` (or `/timeline/new` to start a blank project). Timeline requires a signed-in Adobe account — if the page shows **Sign in** or **Try sign-in again**, pause for the user to sign in interactively.

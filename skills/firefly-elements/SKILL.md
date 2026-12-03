@@ -9,6 +9,8 @@ Create, organize, and reference reusable **Characters**, **Locations**, and **Ob
 
 ## Quick Start
 
+> **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
+
 1. Open `/image-generate` (or `/video-generate`) and verify a **model that supports Elements** is selected — Elements entry points are hidden when the active model does not support Element references.
 2. Open the **Elements** tab in the left assets panel to browse/create Elements, or type `@` / click **Elements** in the prompt bar to insert one into a prompt.
 

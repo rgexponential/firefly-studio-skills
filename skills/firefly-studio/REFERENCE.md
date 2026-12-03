@@ -2,6 +2,33 @@
 
 Shared UI mechanics that apply across Adobe Firefly web apps (`https://firefly.adobe.com`).
 
+## Browser Connection Preflight
+
+Run this **before** planning prompts or touching Firefly. Every Firefly skill needs a live, controllable browser; never substitute HTTP fetches, `curl`, or screenshots of URLs.
+
+1. **Detect a browser tool**: Look in your available tools for browser control — e.g., Playwright MCP (`browser_navigate`, `browser_snapshot`, `browser_click`), your harness's built-in browser tools (open page / read page / click), Chrome DevTools MCP, or a computer-use tool that can drive a browser.
+2. **Smoke-test it**: Open `<base-url>` (default `https://firefly.adobe.com`) and read a snapshot or the page title. If it loads, continue to authentication below.
+3. **If no browser tool exists or the smoke test fails** (server not started, browser not installed, tool errors):
+   - **Stop** — do not start any Firefly step or spend credits.
+   - Identify the user's harness and OS, check `node --version` / `npx --version` (Node.js 18+ is required; install from `https://nodejs.org`, `brew install node`, or `winget install OpenJS.NodeJS.LTS`).
+   - **Show the exact setup command** for their harness from the table below.
+   - **Ask the user**: "Shall I set this up for you automatically?" Only if they agree **and** you have a shell/file-edit tool, run the command (or merge the JSON/TOML entry into the existing config — back it up first and never delete other servers). Otherwise let them run it.
+   - Tell the user to **restart or reload the agent session** (MCP servers load at startup), then re-run this preflight and resume the original request.
+4. **If the browser launches but the browser binary is missing**, run `npx -y playwright install chrome` (or `npx -y playwright install chromium` and add `--browser chromium` to the server args).
+
+Use a persistent, absolute profile path so the user signs in to Adobe only once — `$HOME/.firefly-browser-profile` (macOS/Linux) or `%USERPROFILE%\.firefly-browser-profile` (Windows). JSON/TOML configs do **not** expand `~` or `$HOME`; write the fully expanded path.
+
+| Harness | macOS / Linux | Windows (PowerShell) |
+| --- | --- | --- |
+| Claude Code | `claude mcp add -s user playwright -- npx -y @playwright/mcp@latest --user-data-dir "$HOME/.firefly-browser-profile"` | `claude mcp add -s user playwright -- cmd /c npx -y @playwright/mcp@latest --user-data-dir "$env:USERPROFILE\.firefly-browser-profile"` |
+| GitHub Copilot CLI | `copilot mcp add playwright -- npx -y @playwright/mcp@latest --user-data-dir "$HOME/.firefly-browser-profile"` | `copilot mcp add playwright -- cmd /c npx -y @playwright/mcp@latest --user-data-dir "$env:USERPROFILE\.firefly-browser-profile"` |
+| VS Code (Copilot Chat) | Built-in browser tools need no setup; or `code --add-mcp '{"name":"playwright","command":"npx","args":["-y","@playwright/mcp@latest","--user-data-dir","<absolute profile path>"]}'` | Same, with `"command":"cmd","args":["/c","npx",...]` |
+| OpenAI Codex | `codex mcp add playwright -- npx -y @playwright/mcp@latest --user-data-dir "$HOME/.firefly-browser-profile"` (or edit `~/.codex/config.toml`) | `codex mcp add playwright -- cmd /c npx -y @playwright/mcp@latest --user-data-dir "$env:USERPROFILE\.firefly-browser-profile"` |
+| Cursor | Add a `playwright` entry to `~/.cursor/mcp.json` | Add it to `%USERPROFILE%\.cursor\mcp.json` |
+| OpenCode | Add a `playwright` entry under `mcp` in `opencode.json` (or `~/.config/opencode/opencode.json`) | Same file under `%USERPROFILE%\.config\opencode\` |
+
+The full JSON/TOML snippets for Cursor, OpenCode, and Codex are in the repository README under **Browser Setup**.
+
 ## Authentication & Session Readiness
 
 1. Navigate to the target route (`https://firefly.adobe.com/image-generate`, etc.) and wait for the page load event.
