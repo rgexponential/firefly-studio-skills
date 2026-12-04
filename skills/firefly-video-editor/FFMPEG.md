@@ -120,7 +120,7 @@ ffmpeg -n -v error -ss 1 -i final.mp4 -frames:v 1 check_1s.png
 
 ## Rules
 
-- `-n` refuses to overwrite existing files; write every step to a new file name.
+- `-n` refuses to overwrite existing files; write every step to a new file name. Some ffmpeg versions still exit with status 0 when they skip an existing output, so treat `already exists` in the output as a skipped step.
 - Output H.264 + AAC, `yuv420p`, `+faststart` (plays everywhere and on social platforms).
 - Keep the source resolution class; for higher resolution, upscale the clip in Firefly (Clip Video Editor → **Upscale**) on request rather than scaling up locally.
 - The locally assembled file is **not** in Firefly Generation history and does not carry the source assets' Content Credentials metadata. Tell the user; if they want the result editable or stored in Firefly, use the Timeline instead.

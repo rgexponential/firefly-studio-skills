@@ -17,7 +17,7 @@ Adobe Firefly provides two complementary video-editing surfaces, and basic assem
 
 ## Choose the Assembly Path
 
-Generative edits (Prompt, Frames, Upscale) always use the **Clip Video Editor** — ffmpeg cannot do them. For assembly, decide before downloading anything:
+Generative edits (Prompt, Frames, Upscale) always use the **Clip Video Editor** — ffmpeg cannot do them. For assembly, decide before downloading anything. **Default to local ffmpeg for basic edits whenever you have a shell tool**: run its capability check first, and use the Timeline only if the check fails, the user declines, or a Timeline condition below applies.
 
 **Use local ffmpeg** when **all** of these hold:
 
