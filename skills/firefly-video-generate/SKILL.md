@@ -42,7 +42,7 @@ Generate text-to-video and image-to-video clips at `<base-url>/video-generate` (
    - Click **Generate** (observed `data-testid="ugi-generate-button"`), then watch the **newest result card**: it is complete only when a `<video>` element is mounted inside that card and its metadata has loaded (`readyState >= 1`, `duration > 0`). Do **not** treat an enabled **Download** button as completion — it can be enabled while the clip is still rendering.
 7. **Review and download**:
    - Capture a screenshot of the completed video card or inspect details via **Show details** in the history strip / **Grid view**.
-   - Click **Download** on that card (observed `data-testid="toolbar-media-download"`) to save the `.mp4` only when the user wants a local file.
+   - Only when the user wants a local file: after the `<video>` has loaded, click **Download** on that card (observed `data-testid="toolbar-media-download"`), move the `.mp4` into the session working directory, and verify it is non-empty (optionally `ffprobe`; see **Guardrails**).
 
 ## Handoffs to Other Firefly Apps
 
@@ -51,5 +51,6 @@ Generate text-to-video and image-to-video clips at `<base-url>/video-generate` (
 
 ## Guardrails
 
+- **Downloads go to the session working directory**: the browser first saves to its Downloads folder or the browser tool's output folder (Playwright MCP: `.playwright-mcp/` or the path in `Downloaded file … to "…"`). That is not the destination: resolve the working directory (`pwd`) before clicking Download, move each file there without overwriting, confirm it is non-empty, and report its absolute path. See [Downloads](../firefly-studio/REFERENCE.md#downloads-always-to-the-session-working-directory).
 - Always double-check prompt, keyframes, and settings before clicking **Generate** because video runs use more generative credits.
 - Never stop polling prematurely during normal 1–3 minute video renders; only abort if an explicit error banner or paywall appears.

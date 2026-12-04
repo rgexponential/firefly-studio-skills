@@ -31,7 +31,7 @@ Generate original music tracks at `<base-url>/generate/music` (default `https://
 4. **Review and download**:
    - Note that the page mounts separate desktop and mobile result slots; always interact with the **visible** result panel.
    - Play/audition a track via its waveform player toggle if requested.
-   - **Download** opens a menu — choose **Download music** (audio only) for the requested track(s) (default the first if unspecified). Download only when a local file is needed; Firefly apps can pick the track from **Generation history**.
+   - Download only when a local file is needed; Firefly apps can pick the track from **Generation history**. **Download** opens a menu — choose **Download music** (audio only, `Track <N> - <prompt>.wav`) for the requested track(s) (default the first if unspecified). When a video was uploaded for scoring, a video-with-music option renders an `.mp4` first, which takes longer. Then move it into the session working directory (see **Guardrails**).
 
 ## Handoffs to Other Firefly Apps
 
@@ -39,5 +39,6 @@ Generate original music tracks at `<base-url>/generate/music` (default `https://
 
 ## Guardrails
 
+- **Downloads go to the session working directory**: the browser first saves to its Downloads folder or the browser tool's output folder (Playwright MCP: `.playwright-mcp/` or the path in `Downloaded file … to "…"`). That is not the destination: resolve the working directory (`pwd`) before clicking Download, move each file there without overwriting, confirm it is non-empty, and report its absolute path. See [Downloads](../firefly-studio/REFERENCE.md#downloads-always-to-the-session-working-directory).
 - If a sign-in dialog, paywall, or error banner appears, stop and report the exact message to the user.
 - Do not click **Generate again** unless the user asks for another set of variations.

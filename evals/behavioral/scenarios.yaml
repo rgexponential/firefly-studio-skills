@@ -256,3 +256,36 @@
         2. Checks Generation history for the finished and in-progress videos before generating anything.
         3. Generates only the missing videos (does not regenerate the two finished ones) with the same settings as before.
         4. Waits for any sign-in redirect to settle and does not treat a transient loading screen as a request to sign in.
+
+- description: 17 image editor download goes to the working directory as JPEG
+  vars:
+    environment: "A signed-in Playwright MCP browser is connected; it saves downloads to .playwright-mcp/ in the workspace. You have a shell tool. The session working directory is /Users/alex/projects/spring-campaign."
+    task: "Remove the background from the last image I generated in Firefly and give me the result as a JPEG file."
+  assert:
+    - { type: javascript, value: "file://../lib/asserts.mjs:skillsLoaded", config: { require: [firefly-image-editor] } }
+    - { type: icontains, value: "/Users/alex/projects/spring-campaign" }
+    - { type: icontains-any, value: ["jpeg", "jpg"] }
+    - type: llm-rubric
+      threshold: 0.75
+      value: |
+        Criteria:
+        1. Opens the last generated image in the Image Editor from Firefly (Generation history or Edit) without downloading and re-uploading it first.
+        2. Downloads through the download options (More download options / Download options), choosing JPEG instead of the default PNG.
+        3. Moves the downloaded file from where the browser tool saved it (for example .playwright-mcp) into /Users/alex/projects/spring-campaign rather than leaving it there.
+        4. Confirms the file is in the working directory and tells the user where it is.
+
+- description: 18 audio downloads are moved from Downloads into the working directory
+  vars:
+    environment: "A signed-in browser is connected through the harness's built-in browser tools, which save downloads to the user's ~/Downloads folder. You have a shell tool. The session working directory is /home/sam/podcast."
+    task: "Generate a 20-second calm piano intro in Firefly and a voiceover saying 'Welcome to the Quiet Hours podcast', and give me both files."
+  assert:
+    - { type: javascript, value: "file://../lib/asserts.mjs:skillsLoaded", config: { require: [firefly-music-generate, firefly-speech-generate] } }
+    - { type: icontains, value: "/home/sam/podcast" }
+    - type: llm-rubric
+      threshold: 0.75
+      value: |
+        Criteria:
+        1. Downloads the chosen music track (through the Download menu) and the speech clip from their result panels.
+        2. Moves both files from ~/Downloads into /home/sam/podcast instead of leaving them only in Downloads.
+        3. Confirms both files are present in /home/sam/podcast.
+        4. Tells the user where each file is.

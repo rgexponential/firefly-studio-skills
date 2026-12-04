@@ -98,16 +98,63 @@ Poll with short intervals (2–5 seconds) using targeted locator checks rather t
 
 Single-purpose Quick action pages (for example a product-ad B-roll or text-to-speech page) work differently from the main generate apps:
 
-- **Inputs**: Some accept only a **local upload** with no Generation history picker. Download the Firefly asset first (the one allowed exception to the Generation history rule), note its path, then upload it.
+- **Inputs**: Some accept only a **local upload** with no Generation history picker. Download the Firefly asset into the working directory first (the one allowed exception to the Generation history rule — see [Downloads](#downloads-always-to-the-session-working-directory)), then upload that file.
 - **Cost and models**: A run can cost a large fixed number of credits, may use partner models, and may offer no cheaper `720p` draft. Read the cost shown next to the button and get explicit approval before running.
 - **Keep the tab open**: Some pages warn that closing or navigating away during generation loses progress. Do not navigate, reload, or reuse the tab until the result appears.
 - **Fixed outputs**: Outputs may have a fixed length and shot count (e.g., an 8-second multi-shot video). Plan the edit around that length rather than assuming it can be extended.
 
-## Downloading & Uploading Local Files
+## Uploading Local Files
 
-- **Uploads**: Trigger the page's upload button (e.g., **Upload** → **Your device**, or a keyframe/reference drop zone) and attach the local file path through the browser's file-chooser handler. Verify the thumbnail preview appears before generating.
-- **Downloads**: Click the visible **Download** button on the target result or variation and confirm the download completes cleanly. Report the saved file path or browser download name to the user.
-- **Download verification**: Exports started inside an iframe or rendered client-side may not emit a browser automation `download` event. If no event arrives, wait for Firefly's in-app success message (for example "Your video is now downloading") and confirm a new, non-empty file appeared in the user's Downloads folder (for video, optionally check duration/codec with `ffprobe` if available). If the success message appears but no file arrives, the automated browser may have blocked or aborted the download: retry once, then check the browser's download list. If it still fails and your browser tool shows network requests, the export's time-limited file URL can be fetched directly (e.g., with `curl -o`) before it expires; otherwise ask the user to click the download in their own browser window.
+Trigger the page's upload button (e.g., **Upload** → **Your device**, or a keyframe/reference drop zone) and attach the local file path through the browser's file-chooser handler. Verify the thumbnail preview appears before generating. Upload only files the user provides or files a control cannot take from **Generation history**.
+
+## Downloads (Always to the Session Working Directory)
+
+### When to Download
+
+Download only when the user wants a local file, a control accepts only local files (some Quick actions), or the final assembly runs locally with ffmpeg. Never download just to hand an asset to another Firefly app — pick it from **Generation history** instead.
+
+### Where Files Go
+
+Every download ends up in the **session working directory**: the directory your agent session runs in (`pwd` on macOS/Linux, `Get-Location` in PowerShell, or the workspace root your harness reports). Resolve its absolute path **before** clicking Download.
+
+- Save directly in the working directory unless the user names a subfolder. Local ffmpeg assembly uses its own subfolder inside it (see [FFMPEG.md](../firefly-video-editor/FFMPEG.md#2-gather-inputs)).
+- Keep Firefly's file name (it usually contains the prompt). If a file with that name already exists, add a suffix (`-2`, `-3`, …); never overwrite.
+- A file left in the browser's Downloads folder or a browser-tool output folder does **not** count as delivered; move it.
+
+### Capturing the File by Browser Tool
+
+| Browser tool | Where the browser saves it | How to get it into the working directory |
+| --- | --- | --- |
+| Playwright MCP | Its output folder — `--output-dir` if configured, otherwise `<workspace root>/.playwright-mcp/`. The click's tool result lists `Downloaded file <name> to "<path>"`. | Move the reported file into the working directory with a shell tool (`mv` / `Move-Item`). Without a shell tool, save it directly with the run-code tool: `const [d] = await Promise.all([page.waitForEvent('download'), <click the Download control>]); await d.saveAs('<absolute working dir>/' + d.suggestedFilename());` |
+| Built-in harness browser, Chrome DevTools MCP, computer use, or the user's own browser | The browser's default Downloads folder (`~/Downloads`, `%USERPROFILE%\Downloads`) | Find the newest file with the expected name/extension created after the click (ignore `.crdownload`/`.part` files until they finish) and move it into the working directory. |
+
+If you cannot move files (no shell and no run-code tool), tell the user the exact path the browser saved to and ask them to move it.
+
+### Download Controls by Operation
+
+Labels and test IDs are observed hints; find the equivalent control if they change.
+
+| Operation | Control | Result |
+| --- | --- | --- |
+| Image Generate result | Select the result card → **Download** in its toolbar (observed `toolbar-media-download`) | One image file per result, named after the prompt |
+| Video Generate result | Result card → **Download** (same toolbar) — only after the `<video>` has loaded | One `.mp4` |
+| Several results at once | Select them in the **Generations** grid → **Download** in the selection toolbar | A single `.zip` (when bulk ZIP is enabled) or one file per item — unzip into the working directory if the user wants loose files |
+| Image Editor | Header **Download** saves with current settings; **More download options** opens **Download options** (Format **PNG**/**JPEG**, **Quality** for JPEG, estimated **Size**) → **Download** | `.png` (lossless, default for PNG sources) or `.jpg`; close the "Your download is complete" dialog afterwards |
+| Music | **Download** opens a menu → **Download music** | `Track <N> - <prompt>.wav`. When scoring an uploaded video, a video-with-music option renders an `.mp4` first (slower) |
+| Speech | **Download** on the visible result panel | One audio file (typically `.wav`) |
+| Sound effects | Variation's **Audio actions** (`…`) menu → **Download** | `Firefly_audio_<prompt>_variation<N>.wav` |
+| Timeline export | Outer-page **Download** → **Download video** inside the editor iframe | `.mp4` served from a time-limited link; may not raise a browser `download` event (see below) |
+| Clip Video Editor | **Download** in the clip editor | `.mp4` |
+| Quick action | **Download** on the result | File named after the Quick action or prompt |
+| Elements | No file download — Elements are references used inside Firefly | — |
+
+### Verifying a Download
+
+1. Confirm the file exists in the working directory, is non-empty, has the expected extension, and is not a partial download.
+2. For media, optionally check it with `ffprobe` (duration, resolution, audio stream) when available.
+3. Report the absolute path of every downloaded file and the asset it came from (app, prompt, model).
+
+**No `download` event or no file**: Exports started inside an iframe or rendered client-side may not emit a browser automation `download` event. Wait for Firefly's in-app success message (for example "Your video is now downloading"), then look for the new file in the browser tool's output folder and the Downloads folder and move it as above. If the success message appears but no file arrives, the automated browser may have blocked or aborted the download: retry once, then check the browser's download list. If it still fails and your browser tool shows network requests, fetch the export's time-limited file URL directly into the working directory (e.g., `curl -L -o "<working dir>/<name>.mp4" "<url>"`) before it expires; otherwise ask the user to click the download in their own browser window and tell you where it saved.
 
 ## Error, Credit & Paywall Handling
 

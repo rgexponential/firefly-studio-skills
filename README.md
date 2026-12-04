@@ -310,6 +310,7 @@ The agent never installs ffmpeg without asking. Local assembly downloads the nee
 
 - **Custom Base URL**: Defaults to `https://firefly.adobe.com`. Set `FIREFLY_BASE_URL` or pass a URL in your prompt to target another deployment.
 - **Generation History First**: All assets generated or edited in Firefly are automatically stored in **Generation history** and can be picked directly across apps without downloading and re-uploading.
+- **Downloads Land in Your Working Directory**: When you ask for local files, the agent saves every download into the directory the agent session runs in and reports each absolute path. Playwright MCP first saves downloads to `.playwright-mcp/` in your workspace (or its `--output-dir`); other browsers use your Downloads folder. The agent moves the files from there. Add `.playwright-mcp/` to your project's `.gitignore` if you don't want those copies tracked.
 - **Adding More Firefly Apps**: Add a new `skills/firefly-<app>/SKILL.md` folder and register its route in [`skills/firefly-studio/SKILL.md`](./skills/firefly-studio/SKILL.md).
 
 ## Troubleshooting
@@ -317,6 +318,7 @@ The agent never installs ffmpeg without asking. Local assembly downloads the nee
 - **Prompted to sign in repeatedly**: Ensure your Playwright MCP config includes `--user-data-dir` with an **absolute** profile path (see [Browser Setup](#browser-setup-required)) so cookies persist between sessions.
 - **Agent reports no browser tool**: Add Playwright MCP for your harness (see [Browser Setup](#browser-setup-required)) or let the agent configure it when it offers, then restart the agent session. Run `./install.sh --doctor` (or `.\install.ps1 -Doctor`) to confirm Node.js/`npx` are available.
 - **Elements button or `@`-mentions not visible**: Switch to a model that supports Element references first — Elements controls hide when the active model does not support them.
+- **Downloaded file not in the working directory**: Check `.playwright-mcp/` in your workspace and your Downloads folder. If the agent had no shell or run-code tool it cannot move files and will tell you where the browser saved them.
 - **Timeline shows "Try sign-in again"**: `/timeline` requires an active signed-in Adobe session; sign in interactively and refresh the tab.
 - **Credit usage**: The orchestrator confirms before large multi-step batches and never loops retries on failed generations.
 
@@ -327,7 +329,7 @@ The [`evals/`](./evals/README.md) folder measures whether agents use these skill
 | Suite | What it checks | Needs | Runs in CI |
 | --- | --- | --- | --- |
 | Routing | Which skills the agent loads for 43 prompts, including multi-app chains and unrelated decoy tasks | GitHub Copilot CLI + token | No |
-| Behavioral | 16 dry-run plans scored for the skills' rules (720p default, Generation history hand-off, browser preflight, ffmpeg vs Timeline, and more) | GitHub Copilot CLI + token | No |
+| Behavioral | 18 dry-run plans scored for the skills' rules (720p default, Generation history hand-off, browser preflight, ffmpeg vs Timeline, downloads to the working directory, and more) | GitHub Copilot CLI + token | No |
 | ffmpeg | Runs every command in [`FFMPEG.md`](./skills/firefly-video-editor/FFMPEG.md) on synthetic media and checks the outputs with `ffprobe` | `ffmpeg`, `bash` | Yes |
 
 Nothing in `evals/` touches Firefly or spends Firefly credits. See [evals/README.md](./evals/README.md) for setup and commands.

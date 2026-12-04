@@ -5,3 +5,4 @@ node_modules/
 .firefly-browser-profile/
 evals/results/
 .promptfoo/
+.playwright-mcp/

@@ -38,7 +38,7 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
 7. **Review and deliver**:
    - Take a screenshot or inspect the results in the feed, history filmstrip (oldest → newest), or **Grid view** (newest-first).
    - Click **Show details** on a thumbnail to verify prompt, model, and resolution metadata.
-   - Click **Download** on the selected result(s) when requested.
+   - When a local file is requested, select the result card and click **Download** in its toolbar (observed `toolbar-media-download`); for several results, select them in the **Generations** grid and use the selection toolbar's **Download** (may produce one `.zip`). Then move the files into the session working directory and report each path (see **Guardrails**).
 
 ## Handoffs to Other Firefly Apps
 
@@ -47,5 +47,6 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
 
 ## Guardrails
 
+- **Downloads go to the session working directory**: the browser first saves to its Downloads folder or the browser tool's output folder (Playwright MCP: `.playwright-mcp/` or the path in `Downloaded file … to "…"`). That is not the destination: resolve the working directory (`pwd`) before clicking Download, move each file there without overwriting, confirm it is non-empty, and report its absolute path. See [Downloads](../firefly-studio/REFERENCE.md#downloads-always-to-the-session-working-directory).
 - Confirm before running large multi-prompt batches that consume significant generative credits.
 - If a paywall, credit limit, or content-policy banner appears, stop and report the exact message to the user.

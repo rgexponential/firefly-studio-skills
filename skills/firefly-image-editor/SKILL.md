@@ -42,7 +42,7 @@ Inspect the editor toolbar via accessibility snapshot to see the tools available
 1. After triggering any generative edit, wait for the in-progress gradient overlay or progress bar to appear (if applicable) and then **completely disappear** (typically 10–60 seconds). Confirm completion structurally: a new entry is added and selected (`pressed`) in the **Media history** strip, and the header title updates to reflect the edit.
 2. Take a screenshot of the canvas to verify the edit visually matches the user's request.
 3. Use **Undo** / **Redo** in the editor header if an edit misses the mark before trying a refined instruction.
-4. Click **Download** in the header to save the final edited image.
+4. **Download only when a local file is requested**: click **Download** in the header to save with the current settings, or **More download options** → **Download options** to choose **PNG** (lossless; default) or **JPEG** (set **Quality**; smaller file), check the estimated **Size**, then click **Download**. Close the "Your download is complete" dialog. Then move it into the session working directory (see **Guardrails**).
 
 ## Handoffs to Other Firefly Apps
 
@@ -51,5 +51,6 @@ Inspect the editor toolbar via accessibility snapshot to see the tools available
 
 ## Guardrails
 
+- **Downloads go to the session working directory**: the browser first saves to its Downloads folder or the browser tool's output folder (Playwright MCP: `.playwright-mcp/` or the path in `Downloaded file … to "…"`). That is not the destination: resolve the working directory (`pwd`) before clicking Download, move each file there without overwriting, confirm it is non-empty, and report its absolute path. See [Downloads](../firefly-studio/REFERENCE.md#downloads-always-to-the-session-working-directory).
 - When entering text in the Prompt bar, focus the textbox, select all (`Control+A`/`Meta+A`) + `Backspace`, then insert text so input events fire cleanly.
 - If a tool is unavailable for the current image or browser capabilities, inform the user and suggest the closest alternative (for example, using the **Prompt** tool for lighting or background changes).

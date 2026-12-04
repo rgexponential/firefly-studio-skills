@@ -30,9 +30,10 @@ Generate sound effects at `<base-url>/generate/sound-effects` (default `https://
    - Count variation rows/players rather than matching exact labels — they appear as **Variation N**, **Sound N**, or **Track N** depending on layout.
 5. **Review and download**:
    - Always interact with the **visible** result container (desktop and mobile slots are both mounted).
-   - **Download** sits inside each variation's **Audio actions** (`…`) menu (observed `data-testid="generate-sound-effects-more-actions-button"`), not as a standalone button. Open it on the chosen variation (default the first) and choose **Download** only when a local file is needed.
+   - **Download** sits inside each variation's **Audio actions** (`…`) menu (observed `data-testid="generate-sound-effects-more-actions-button"`), not as a standalone button. Open it on the chosen variation (default the first) and choose **Download** only when a local file is needed. The file is a `.wav` (`Firefly_audio_<prompt>_variation<N>.wav`); move it into the session working directory (see **Guardrails**).
 
 ## Guardrails
 
+- **Downloads go to the session working directory**: the browser first saves to its Downloads folder or the browser tool's output folder (Playwright MCP: `.playwright-mcp/` or the path in `Downloaded file … to "…"`). That is not the destination: resolve the working directory (`pwd`) before clicking Download, move each file there without overwriting, confirm it is non-empty, and report its absolute path. See [Downloads](../firefly-studio/REFERENCE.md#downloads-always-to-the-session-working-directory).
 - If a sign-in dialog, paywall, or error banner appears, stop and report the exact message to the user.
 - Do not click **Generate again** unless the user asks for additional variations.

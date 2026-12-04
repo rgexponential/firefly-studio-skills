@@ -52,7 +52,7 @@ State the chosen path in the plan; the user's preference always wins. The local 
    - Preview playback using the player controls to verify pacing and transitions.
 7. **Export / Download**:
    - Click **Download** in the outer page; the export popover opens **inside the editor iframe**. Choose **Resolution**/**Quality** only if the user asked (otherwise keep defaults, `720p`-class where offered), then click **Download video**.
-   - Verify completion by waiting for the in-editor success message (e.g., "Your video is now downloading") **and** confirming a new non-empty `.mp4` in the user's Downloads folder. The browser automation `download` event may never fire for this export, so do not block on it alone.
+   - Verify completion by waiting for the in-editor success message (e.g., "Your video is now downloading") **and** a new non-empty `.mp4`. The browser automation `download` event may never fire for this export, so also check the browser tool's output folder and the Downloads folder, then move the file into the session working directory (see **Guardrails**).
    - **Captions**: **Create captions from main track** works only when the speech is part of the main video track (for example clips with native **Audio**). With a voiceover on a separate audio track, the option stays disabled. In that case, either mux the voiceover into the video first (see [FFMPEG.md](FFMPEG.md) "Replace the soundtrack") and use that file as the main track, or tell the user to add captions in their publishing tool.
    - If the popover warns about an empty timeline, missing media, or media still processing, resolve that first instead of retrying.
 
@@ -63,10 +63,11 @@ State the chosen path in the plan; the user's preference always wins. The local 
    - **Prompt** (default): Enter a natural-language edit instruction in the prompt box, select a model if requested, and click **Generate**.
    - **Frames**: Switch to **Frames** mode, pick a frame-editing model, select a frame slot (**Edit current frame**, **Edit first frame**, or **Edit last frame**, depending on the model), capture or upload the edited frame, and click **Generate**.
    - **Upscale**: Switch to **Upscale** mode, choose **Output resolution** (`1080p` or `4k`) and **Enhancement** (**Precise** with Speed/Quality, or **Creative** with Subtle/Bold), and click **Generate**.
-3. Wait for generation to complete (typically 45–180 seconds), review the edited clip via screenshot or edit history strip, and click **Done** or **Download**.
+3. Wait for generation to complete (typically 45–180 seconds), review the edited clip via screenshot or edit history strip, and click **Done**. Click **Download** only when a local `.mp4` is requested, saving it into the session working directory.
 
 ## Guardrails
 
+- **Downloads go to the session working directory**: the browser first saves to its Downloads folder or the browser tool's output folder (Playwright MCP: `.playwright-mcp/` or the path in `Downloaded file … to "…"`). That is not the destination: resolve the working directory (`pwd`) before clicking Download, move each file there without overwriting, confirm it is non-empty, and report its absolute path. See [Downloads](../firefly-studio/REFERENCE.md#downloads-always-to-the-session-working-directory).
 - Dismiss any upsell/credit banner before clicking editor mode controls so overlays do not intercept clicks.
 - Generative video edits and upscales consume significant generative credits — verify mode, model, and prompt before clicking **Generate**.
 - Timeline projects save automatically to the cloud. If the browser tab is lost, reopen the project URL and continue from the last verified edit.

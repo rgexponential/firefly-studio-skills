@@ -40,9 +40,10 @@ Additional routes reachable from Primary navigation when needed: `/quick-actions
    - Every image, edit, video, music track, speech clip, and sound effect generated in Firefly is automatically saved in **Generation history**.
    - Reuse prior Firefly outputs by picking them directly from **Generation history** (or using in-app **Edit** / **Generate video** / **Add to timeline** actions) — do **not** download and re-upload assets that already live in Firefly.
    - Only upload from the local device for external files the user provides, and only download when the user wants local deliverables, a specific control only accepts local files, or the final assembly runs locally with ffmpeg.
+   - **Every download goes to the session working directory**: resolve its absolute path first, use the operation's download control, then move the file there from the browser's Downloads folder or the browser tool's output folder and verify it — see [Downloads](REFERENCE.md#downloads-always-to-the-session-working-directory).
    - **Final assembly**: For basic joins, image/slideshow + audio, music/voiceover mixing, trims, and fades, use local ffmpeg when it is installed and capable; use the Firefly Timeline for advanced multi-track edits, styled titles, or when the result should stay editable in Firefly (see `firefly-video-editor` → **Choose the Assembly Path**).
 3. **Select variations intentionally**: When a step produces multiple variations (e.g., 4 images or 4 audio tracks), inspect them via screenshot or playback metadata, pick the strongest match to the brief (or pause for user choice when the user asked to review between steps), and note which variation was chosen.
-4. **Verify & summarize deliverables**: Wait until loading overlays clear and media decodes before advancing. Report every output produced, the prompt/model/settings used, and any downloaded file names.
+4. **Verify & summarize deliverables**: Wait until loading overlays clear and media decodes before advancing. Report every output produced, the prompt/model/settings used, and the absolute path of every downloaded file.
 5. **Handle blockers gracefully**: If a paywall, credit-limit dialog, content-policy warning, or error banner appears, stop retrying and report the exact message to the user.
 
 ## Navigation & Browser Interaction Rules
@@ -56,5 +57,5 @@ Additional routes reachable from Primary navigation when needed: `/quick-actions
 
 ## Deep Reference & Examples
 
-- Detailed browser interaction patterns (browser connection preflight, auth settling, resilient locators, Shadow DOM, iframes, the Generative settings popover, portaled pickers, rich prompt inputs, sliders, readiness checks, download verification, tab recovery): see [REFERENCE.md](REFERENCE.md).
+- Detailed browser interaction patterns (browser connection preflight, auth settling, resilient locators, Shadow DOM, iframes, the Generative settings popover, portaled pickers, rich prompt inputs, sliders, readiness checks, per-operation download controls and the working-directory rule, tab recovery): see [REFERENCE.md](REFERENCE.md).
 - Complete multi-app creative pipeline walkthroughs: see [EXAMPLES.md](EXAMPLES.md).

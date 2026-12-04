@@ -35,7 +35,7 @@ Generate voiceovers and narration at `<base-url>/generate/speech` (default `http
 6. **Generate and download**:
    - Click **Generate** (relabelled **Generate again** once a result exists), then confirm synthesis actually started (a processing message such as "We are processing your audio" or a generating indicator). With **Auto detect**, the first click may only resolve the language; if nothing is processing after a few seconds, click **Generate** once more — never click twice while processing is visible.
    - Wait for the generating indicator to clear and the **visible** speech result panel (showing the waveform player and `voice · language · speed` caption) to appear.
-   - Report the voice/language/speed used. Click **Download** on the visible result panel only when a local file is needed; Firefly apps can pick the clip from **Generation history**.
+   - Report the voice/language/speed used. Click **Download** on the visible result panel only when a local file is needed (audio, typically `.wav`); Firefly apps can pick the clip from **Generation history**. Then move it into the session working directory (see **Guardrails**).
 
 ## Handoffs to Other Firefly Apps
 
@@ -43,5 +43,6 @@ Generate voiceovers and narration at `<base-url>/generate/speech` (default `http
 
 ## Guardrails
 
+- **Downloads go to the session working directory**: the browser first saves to its Downloads folder or the browser tool's output folder (Playwright MCP: `.playwright-mcp/` or the path in `Downloaded file … to "…"`). That is not the destination: resolve the working directory (`pwd`) before clicking Download, move each file there without overwriting, confirm it is non-empty, and report its absolute path. See [Downloads](../firefly-studio/REFERENCE.md#downloads-always-to-the-session-working-directory).
 - Target the **visible** result container (desktop and mobile slots are both mounted in the DOM).
 - If a sign-in dialog, paywall, or error banner appears, stop and report the exact message to the user.

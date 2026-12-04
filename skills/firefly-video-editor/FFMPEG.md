@@ -21,8 +21,8 @@ On Windows, replace `grep -E "a|b"` with `findstr "a b"`.
 
 ## 2. Gather Inputs
 
-1. Download only the Firefly assets the edit needs (each result's **Download** button), and note the saved paths — the browser's Downloads folder or the path your browser tool reports.
-2. Copy them into a fresh working folder (e.g., `firefly-assembly/<project>/`) with short ordered names (`clip_1.mp4`, `music.wav`, `voice.wav`). Never modify or overwrite the originals.
+1. Download only the Firefly assets the edit needs into the session working directory, using each operation's download control and moving files out of the browser's Downloads or output folder — see [Downloads](../firefly-studio/REFERENCE.md#downloads-always-to-the-session-working-directory).
+2. Create a fresh folder **inside the working directory** (e.g., `firefly-assembly/<project>/`), copy the downloads into it with short ordered names (`clip_1.mp4`, `music.wav`, `voice.wav`), and run every command from that folder. Never modify or overwrite the downloaded originals.
 3. Inspect every input:
 
    ```bash

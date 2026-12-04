@@ -30,7 +30,7 @@ Concrete examples showing how to chain Firefly skills together for real creative
 6. **Assemble & deliver** (`firefly-video-editor`):
    - **Basic (local ffmpeg available)**: Download the clip, music, and narration, then use [FFMPEG.md](../firefly-video-editor/FFMPEG.md) recipes — voiceover starting at 1 s with the music ducked under it, fade in/out, loudness normalize — and verify the output with `ffprobe`.
    - **Advanced or keep in Firefly**: Open `/timeline` and pull the generated video, music, and speech directly from **Generation history**, then export one combined video.
-   - Or download individual deliverables if the user wants separate files. Report all generated assets, settings used, and the final file path.
+   - Or download individual deliverables if the user wants separate files. Every download is saved in the session working directory; report all generated assets, settings used, and each file's absolute path.
 
 ## Example 2: Social Campaign Asset Adaptation (Image Editor Only)
 
@@ -60,4 +60,4 @@ Concrete examples showing how to chain Firefly skills together for real creative
 2. **Shot 1** (`firefly-video-generate`): Pick the still from **Generation history** as **First frame**. In **Generative settings**, choose an audio-capable model, keep `720p`, set `9:16` and the longest suitable duration, and turn **Audio** on. Prompt with the spoken line in quotes (e.g., *She smiles at the camera and says, "Okay, I'm obsessed with this bottle."*). Wait for the `<video>` to mount in the newest card.
 3. **Shots 2–3**: For continuity, use **Sample from generation** (when offered) on the previous clip to take a frame as the next **First frame**, so the same person and kitchen carry over. Scroll that card to the top of the viewport before sampling. If the model rejects References together with First/Last frames, keep only the First frame.
 4. **Assemble** (`firefly-video-editor`): For a simple end-to-end join, local ffmpeg works too (normalize the three clips to `720:1280`, concatenate, add an optional music bed — see [FFMPEG.md](../firefly-video-editor/FFMPEG.md)). Otherwise open `/timeline`, switch the left rail to **Generation history**, and drag the three clips onto the video track in order — clicking **Zoom out** before each append so the sequence end stays in view. Native audio travels with each clip, so no separate Speech track is needed (optionally add a quiet `firefly-music-generate` bed).
-5. **Export**: Click **Download** (outer page) → **Download video** (inside the editor iframe), then confirm the success message and the new `.mp4` in the Downloads folder.
+5. **Export**: Click **Download** (outer page) → **Download video** (inside the editor iframe), then confirm the success message and move the new `.mp4` into the session working directory (from the browser tool's output folder or the Downloads folder).
