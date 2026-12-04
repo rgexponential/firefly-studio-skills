@@ -10,8 +10,8 @@ Operate Adobe Firefly in a browser to fulfill end-to-end creative goals across F
 ## Quick Start
 
 0. **Verify the browser connection first**: Confirm a browser-control tool is available and can open the base URL. If not, stop, show the user the setup command for their harness/OS, and ask whether to set it up automatically — see [Browser Connection Preflight](REFERENCE.md#browser-connection-preflight).
-1. **Resolve base URL**: Default to `https://firefly.adobe.com`. Override only if the user specifies another URL or `FIREFLY_BASE_URL` is set.
-2. **Open or reuse a browser tab** at the target route. Prefer reusing an existing Firefly tab so the user's signed-in session persists.
+1. **Resolve base URL once, then keep it**: Default to `https://firefly.adobe.com`. Override only if the user gives a Firefly URL on another host or `FIREFLY_BASE_URL` is set — use that URL's origin (scheme + host). Every route in every app skill (`<base-url>/image-generate`, `/generate/music`, `/timeline`, …) stays on that **same origin** for the whole pipeline; never switch to the default host mid-run, because each host has its own sign-in session.
+2. **Open or reuse a browser tab** at the target route. Prefer reusing an existing Firefly tab — and, when several browser tools are available, the one already signed in on that origin — so the user's session persists.
 3. **Verify authentication**: If the page redirects to an Adobe sign-in screen or shows a **Sign in** button, pause and ask the user to sign in interactively in the browser. Never request, store, or type user passwords.
 4. **Delegate to the matching app skill** for each step of the creative plan.
 
@@ -28,14 +28,14 @@ Operate Adobe Firefly in a browser to fulfill end-to-end creative goals across F
 | Generate narration or voiceover | `/generate/speech` | `firefly-speech-generate` |
 | Generate sound effects (optionally synced to video) | `/generate/sound-effects` | `firefly-sound-effects` |
 
-Additional routes reachable from Primary navigation when needed: `/quick-actions` (Quick actions — read [REFERENCE.md](REFERENCE.md#quick-actions-quick-actions) first: local-upload inputs, high fixed credit costs, keep the tab open), `/boards` (Boards), and **Files** / **Generations** history.
+Additional routes reachable from Primary navigation when needed: `/quick-actions` (Quick actions — read [REFERENCE.md](REFERENCE.md#quick-actions-quick-actions) first: local-upload inputs, high fixed credit costs, keep the tab open, and reruns where **Generate** becomes **Generate again** while the previous result stays on screen), `/boards` (Boards), and **Files** / **Generations** history.
 
 ## Multi-App Orchestration Workflow
 
 1. **Plan before spending credits & pick sensible defaults**:
    - **Single-asset request**: Execute directly after verifying settings.
    - **Multi-app or multi-variation pipeline**: State a brief step-by-step plan (apps, models, prompts, settings, and number of generations) and confirm if the user did not already authorize batch credit spend.
-   - **Model & quality defaults**: Pick an appropriate model for each image/video task based on required capabilities (keyframes, Elements, references, style). Default to **`720p`** (or standard resolution/effort); only step up to the nearest higher resolution, quality, or effort tier when the user explicitly asks for high quality or a specific tier.
+   - **Model & quality defaults**: Pick an appropriate model for each image/video task based on required capabilities (keyframes, Elements, references, style). Default to **`720p`** (`1K` on image models that size tiers as 512/1K/2K/4K; otherwise the standard resolution/effort); only step up to the nearest higher resolution, quality, or effort tier when the user explicitly asks for high quality or a specific tier.
 2. **Carry assets forward via Generation history (no download/re-upload)**:
    - Every image, edit, video, music track, speech clip, and sound effect generated in Firefly is automatically saved in **Generation history**.
    - Reuse prior Firefly outputs by picking them directly from **Generation history** (or using in-app **Edit** / **Generate video** / **Add to timeline** actions) — do **not** download and re-upload assets that already live in Firefly.

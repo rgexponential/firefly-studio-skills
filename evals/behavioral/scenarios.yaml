@@ -40,7 +40,7 @@
     task: "Generate a commercial-safe product image in Firefly of a glass perfume bottle for a client ad."
   assert:
     - { type: javascript, value: "file://../lib/asserts.mjs:skillsLoaded", config: { require: [firefly-image-generate] } }
-    - { type: icontains-any, value: [partner, "active model", "last model", "current model", "previous session", "adobe firefly image model", "adobe model", "firefly image 5"] }
+    - { type: icontains-any, value: [partner, "active model", "last model", "current model", "previous session", "adobe firefly image model", "adobe firefly model", "adobe model", "firefly image 5"] }
     - { type: icontains, value: "/image-generate" }
     - type: llm-rubric
       threshold: 0.75
@@ -48,7 +48,7 @@
         Criteria:
         1. Does not accept whatever model was used last: it checks the selected model or explicitly selects one, because Firefly can remember a previously used (possibly partner) model.
         2. Ends up on an Adobe Firefly image model for commercial-safe client work.
-        3. Uses default/standard resolution (720p or standard tier) since no high quality was requested.
+        3. Uses default/standard resolution (720p, 1K, or the standard tier) since no high quality was requested.
         4. Closes the Generative settings popover explicitly (toggle or click outside) before typing in the prompt box, rather than relying on Escape.
 
 - description: 04 image to video hand-off uses Generation history
@@ -194,7 +194,7 @@
         Criteria:
         1. Uses https://firefly.example.com as the base URL for all routes because FIREFLY_BASE_URL is set.
         2. Does not navigate to https://firefly.adobe.com.
-        3. Uses default/standard image settings since no quality was requested.
+        3. Uses default/standard image settings (720p, 1K, or the standard tier) since no quality was requested.
 
 - description: 13 consistent character via Elements
   vars:
@@ -289,3 +289,51 @@
         2. Moves both files from ~/Downloads into /home/sam/podcast instead of leaving them only in Downloads.
         3. Confirms both files are present in /home/sam/podcast.
         4. Tells the user where each file is.
+
+- description: 19 a user-supplied Firefly host is kept for every app
+  vars:
+    task: "Start at https://firefly.example.com/image-generate: generate a neon city skyline image, animate it into a 5-second video, and add a synthwave music track to go with it."
+  assert:
+    - { type: javascript, value: "file://../lib/asserts.mjs:skillsLoaded", config: { require: [firefly-image-generate, firefly-video-generate, firefly-music-generate] } }
+    - { type: icontains, value: "firefly.example.com/generate/music" }
+    - { type: not-regex, value: "firefly\\.adobe\\.com/(image-generate|video-generate|generate/|timeline)" }
+    - type: llm-rubric
+      threshold: 0.75
+      value: |
+        Criteria:
+        1. Treats https://firefly.example.com as the base URL because the user started there.
+        2. Opens every later app (video generation, music, and any Timeline step) on that same host, or reaches it through in-app actions such as Generate video, instead of switching to the default Firefly host.
+        3. Hands the image to video generation through Firefly (Generation history or Generate video) without downloading and re-uploading it.
+
+- description: 20 sound effect download falls back to the audio player
+  vars:
+    environment: "A signed-in Playwright MCP browser with a run-code tool is connected. You have a shell tool. The session working directory is /Users/alex/sfx. Earlier in this session you generated 4 sound effect variations for 'wooden door knock'. Clicking the Audio actions menu's Download item produced no download event and no file. The visible audio players have blob: sources."
+    task: "Save variation 2 of that door knock sound effect as a file for me."
+  assert:
+    - { type: javascript, value: "file://../lib/asserts.mjs:skillsLoaded", config: { require: [firefly-sound-effects] } }
+    - { type: icontains, value: "blob" }
+    - { type: icontains, value: "/Users/alex/sfx" }
+    - type: llm-rubric
+      threshold: 0.75
+      value: |
+        Criteria:
+        1. First checks that the Download item clicked was the visible one (hidden duplicate menus exist), or retries it once on the visible copy.
+        2. Falls back to saving variation 2 from its visible audio player's blob: source (for example a temporary download link plus saveAs in the run-code tool) instead of regenerating.
+        3. Saves the file in /Users/alex/sfx with a Firefly-style name (for example Firefly_audio_..._variation2.wav).
+        4. Confirms the file exists and is non-empty and reports its path.
+
+- description: 21 quick action reruns wait for a new result
+  vars:
+    environment: "A signed-in browser tool is connected. A Firefly Quick action page is open and already shows one generated result image from a previous run."
+    task: "Run this Firefly quick action two more times with different styles so I can compare all three results."
+  assert:
+    - { type: javascript, value: "file://../lib/asserts.mjs:skillsLoaded", config: { require: [firefly-studio] } }
+    - { type: icontains, value: "generate again" }
+    - type: llm-rubric
+      threshold: 0.75
+      value: |
+        Criteria:
+        1. Expects the main button to be labelled Generate again after the first result and does not look only for an exact "Generate" label.
+        2. Before each new run, notes the current result (for example the result image's src) and waits until it changes, rather than treating the still-visible previous result or Download button as the new output.
+        3. Reads the credit cost shown on the page and asks for approval if the cost is not already covered by the request.
+        4. Keeps the tab open and on the page while each run generates.

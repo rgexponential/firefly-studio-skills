@@ -48,7 +48,7 @@ Run these from the `evals` folder:
 | `npm run eval:lint` | Checks the case files: valid YAML, unique names, known skill names, at least 3 routing cases per app skill |
 | `npm run test:lib` | Unit tests for the JSONL parser and scoring functions |
 | `npm run eval:routing` | 43 routing cases |
-| `npm run eval:behavioral` | 18 behavioral scenarios, each judged by a second Copilot call |
+| `npm run eval:behavioral` | 21 behavioral scenarios, each judged by a second Copilot call |
 | `npm run eval:llm` | Routing, then behavioral |
 | `npm run eval:view` | Opens the promptfoo results viewer |
 
@@ -81,7 +81,7 @@ An organization policy can force a specific model. Each result records the model
 
 ## Cost and Variance
 
-- A full `eval:llm` run makes about 79 Copilot requests (43 routing, 18 behavioral, 18 judge) and takes about 6 minutes at the default concurrency of 4.
+- A full `eval:llm` run makes about 85 Copilot requests (43 routing, 21 behavioral, 21 judge) and takes about 6 minutes at the default concurrency of 4.
 - Model output varies between runs, and `auto` can pick a different model each time. Treat a single failure as a signal to rerun with `--repeat 3`, not as proof of a regression.
 - Behavioral evals score written plans, not browser actions. They catch skill guidance the agent ignores or misreads, not UI changes on firefly.adobe.com.
 

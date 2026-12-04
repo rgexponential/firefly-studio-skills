@@ -11,7 +11,7 @@ Generate sound effects at `<base-url>/generate/sound-effects` (default `https://
 
 > **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
 
-1. Navigate to `https://firefly.adobe.com/generate/sound-effects` (reusing an authenticated tab if open).
+1. Navigate to `<base-url>/generate/sound-effects` (reusing an authenticated tab if open).
 2. Wait until the prompt textbox, **Duration** slider, and **Generate** button are visible.
 3. Optionally upload a video to **Sync to video**, enter the SFX prompt, adjust duration/enhance-prompt, click **Generate**, and download from the 4 generated variations.
 
@@ -30,7 +30,8 @@ Generate sound effects at `<base-url>/generate/sound-effects` (default `https://
    - Count variation rows/players rather than matching exact labels — they appear as **Variation N**, **Sound N**, or **Track N** depending on layout.
 5. **Review and download**:
    - Always interact with the **visible** result container (desktop and mobile slots are both mounted).
-   - **Download** sits inside each variation's **Audio actions** (`…`) menu (observed `data-testid="generate-sound-effects-more-actions-button"`), not as a standalone button. Open it on the chosen variation (default the first) and choose **Download** only when a local file is needed. The file is a `.wav` (`Firefly_audio_<prompt>_variation<N>.wav`); move it into the session working directory (see **Guardrails**).
+   - **Download** sits inside each variation's **Audio actions** (`…`) menu (observed `data-testid="generate-sound-effects-more-actions-button"`), not as a standalone button. Open it on the chosen variation (default the first) and choose the **visible** **Download** item only when a local file is needed. The file is a `.wav` (`Firefly_audio_<prompt>_variation<N>.wav`); move it into the session working directory (see **Guardrails**).
+   - If the menu's **Download** produces no file, save the variation from its visible `<audio>` player (its source is usually a `blob:` URL already loaded in the page) — see [Audio results — save from the player](../firefly-studio/REFERENCE.md#verifying-a-download).
 
 ## Guardrails
 

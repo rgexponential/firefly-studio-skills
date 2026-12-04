@@ -12,7 +12,7 @@ Edit uploaded or generated images at `<base-url>/image-editor` (default `https:/
 > **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
 
 1. Open the editor either by:
-   - Navigating directly to `https://firefly.adobe.com/image-editor` and uploading a local image from the empty state, **or**
+   - Navigating directly to `<base-url>/image-editor` and uploading a local image from the empty state, **or**
    - Clicking **Edit** on a generated result in `/image-generate`.
 2. Wait until the base image renders on the canvas and any empty-state overlay disappears.
 3. Choose the edit tool, apply the edit, wait for the in-progress overlay to clear, and download or hand off the result.

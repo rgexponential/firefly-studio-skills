@@ -36,7 +36,7 @@ State the chosen path in the plan; the user's preference always wins. The local 
 
 ## Workflow A: Timeline Video Editor (`/timeline`)
 
-1. Navigate to `https://firefly.adobe.com/timeline` (or `/timeline/new` to start a blank project). Timeline requires a signed-in Adobe account — if the page shows **Sign in** or **Try sign-in again**, pause for the user to sign in interactively.
+1. Navigate to `<base-url>/timeline` (or `/timeline/new` to start a blank project). Timeline requires a signed-in Adobe account — if the page shows **Sign in** or **Try sign-in again**, pause for the user to sign in interactively.
 2. Wait for the editor shell and timeline workspace to finish loading past **Loading timelines…**. On `/timeline/new`, a **New project** dialog appears first — confirm it with **Create project**.
 3. **Mind the iframe boundary**: The editor workspace is rendered inside an embedded iframe. The left rail (**Project media**, **Generation history**), player, tracks, **Zoom in/out**, and the export popover (including its **Download video** button) live **inside the iframe** — use a frame locator. The top bar's **Download** / **Share** triggers and project title live in the **outer page**.
 4. **Pick the project context**: Prefer opening the user's existing project (or the one created earlier in this pipeline) from the timelines list. A brand-new project starts with an empty **Project media** panel; that is expected — switch to the **Generation history** tab in the editor's left rail to see every generated clip, image, and audio track.

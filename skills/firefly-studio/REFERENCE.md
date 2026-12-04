@@ -7,14 +7,15 @@ Shared UI mechanics that apply across Adobe Firefly web apps (`https://firefly.a
 Run this **before** planning prompts or touching Firefly. Every Firefly skill needs a live, controllable browser; never substitute HTTP fetches, `curl`, or screenshots of URLs.
 
 1. **Detect a browser tool**: Look in your available tools for browser control — e.g., Playwright MCP (`browser_navigate`, `browser_snapshot`, `browser_click`), your harness's built-in browser tools (open page / read page / click), Chrome DevTools MCP, or a computer-use tool that can drive a browser.
-2. **Smoke-test it**: Open `<base-url>` (default `https://firefly.adobe.com`) and read a snapshot or the page title. If it loads, continue to authentication below.
-3. **If no browser tool exists or the smoke test fails** (server not started, browser not installed, tool errors):
+2. **Pick the best tool when there are several**: If both a built-in harness browser and a Playwright (or other) MCP browser with a persistent profile are available, prefer the one already signed in to `<base-url>` — usually the persistent-profile MCP browser, which keeps the Adobe session (and completes single sign-on) across runs. Check sign-in in each before asking the user to sign in, and keep using the chosen tool for the whole pipeline.
+3. **Smoke-test it**: Open `<base-url>` (default `https://firefly.adobe.com`) and read a snapshot or the page title. If it loads, continue to authentication below.
+4. **If no browser tool exists or the smoke test fails** (server not started, browser not installed, tool errors):
    - **Stop** — do not start any Firefly step or spend credits.
    - Identify the user's harness and OS, check `node --version` / `npx --version` (Node.js 18+ is required; install from `https://nodejs.org`, `brew install node`, or `winget install OpenJS.NodeJS.LTS`).
    - **Show the exact setup command** for their harness from the table below.
    - **Ask the user**: "Shall I set this up for you automatically?" Only if they agree **and** you have a shell/file-edit tool, run the command (or merge the JSON/TOML entry into the existing config — back it up first and never delete other servers). Otherwise let them run it.
    - Tell the user to **restart or reload the agent session** (MCP servers load at startup), then re-run this preflight and resume the original request.
-4. **If the browser launches but the browser binary is missing**, run `npx -y playwright install chrome` (or `npx -y playwright install chromium` and add `--browser chromium` to the server args).
+5. **If the browser launches but the browser binary is missing**, run `npx -y playwright install chrome` (or `npx -y playwright install chromium` and add `--browser chromium` to the server args).
 
 Use a persistent, absolute profile path so the user signs in to Adobe only once — `$HOME/.firefly-browser-profile` (macOS/Linux) or `%USERPROFILE%\.firefly-browser-profile` (Windows). JSON/TOML configs do **not** expand `~` or `$HOME`; write the fully expanded path.
 
@@ -31,7 +32,7 @@ The full JSON/TOML snippets for Cursor, OpenCode, and Codex are in the repositor
 
 ## Authentication & Session Readiness
 
-1. Navigate to the target route (`https://firefly.adobe.com/image-generate`, etc.) and wait for the page load event.
+1. Navigate to the target route on the resolved base URL (`<base-url>/image-generate`, etc.) and wait for the page load event. Stay on that origin for every later step — opening the default host instead of the user's starts a separate, signed-out session.
 2. **Let auth settle before interacting**: Firefly may paint its UI shell first and then redirect to an Adobe sign-in host (for example `auth.services.adobe.com` or `*.adobelogin.com`) a few seconds later, including federated/SSO "Loading, please wait…" hops that return on their own. Poll the URL for ~5–30 seconds until it stays on the Firefly host before clicking anything — a click that lands mid-redirect will time out.
 3. Confirm the URL is on the Firefly host (not an Adobe authentication host) and no **Sign in** button is blocking generation.
 4. Confirm the signed-in profile avatar is visible in the top navigation bar.
@@ -64,7 +65,8 @@ Firefly is built with Adobe Spectrum Web Components (`sp-picker`, `sp-menu-item`
 - **Portaled picker menus**: When you open a dropdown (`sp-picker`, such as the Model, Aspect Ratio, Resolution, or Language picker), its menu items are portaled to the document root inside a visible `role="listbox"` / `sp-menu-item` list. Search at page scope for the open option, not inside the trigger button.
 - **Hover + focus for nav flyouts**: In the left Primary navigation rail (`Image`, `Video`, `Audio`), hover and focus the category link to open its flyout menu before clicking a destination menu item (or navigate directly by URL).
 - **Floating prompt bar occlusion**: The prompt bar floats over the bottom of the results feed. Before clicking a result card, thumbnail, or its toolbar, scroll it to the top of the viewport (`element.scrollIntoView({ block: 'start' })`) — `scrollIntoViewIfNeeded()` can leave it underneath the bar. If a click is intercepted, scroll again rather than force-clicking.
-- **Responsive dual slots**: Audio quick-action pages mount both a desktop and a mobile result container and hide one via CSS. Always target the **visible** result container.
+- **Hidden duplicate copies — always target the visible one**: Firefly often mounts the same control more than once (desktop and mobile layouts, plus pre-rendered menus) and hides the extras with CSS. On the audio apps this covers the result panel **and** the prompt tag inputs, duration fields, **Generate**, and download menu items. `.first()` frequently resolves to a hidden copy and times out with "element is not visible". Filter every locator to visible elements (Playwright `locator.filter({ visible: true })`, `>> visible=true`, or `:visible`), and if a locator still matches several visible elements, scope it to the visible panel or open menu.
+- **Result cards are `role="article"`**: Feed cells on Image and Video Generate are elements with `role="article"`, not native `<article>` tags. Use `getByRole('article')` (the newest card is usually the last one); a CSS `article` selector can match nothing.
 
 ## Prompt & Script Entry
 
@@ -85,7 +87,7 @@ Firefly is built with Adobe Spectrum Web Components (`sp-picker`, `sp-menu-item`
 
 ## Waiting for Generations to Complete
 
-Never treat a mounted placeholder card or an enabled toolbar button as a finished asset. Scope every check to the **specific result card** you generated (usually the newest), not the whole page:
+Never treat a mounted placeholder card or an enabled toolbar button as a finished asset. Scope every check to the **specific result card** you generated (usually the newest `getByRole('article')`; loading placeholders are also `role="article"` but marked `aria-busy="true"`), not the whole page:
 
 - **Images**: Wait for any loading spinner/gradient overlay to disappear **and** verify the rendered `<img>` has `complete === true && naturalWidth > 0`. Typical wait: 10–45 seconds.
 - **Videos**: Wait until a `<video>` element is mounted **inside the target result card** and its metadata has loaded (`readyState >= 1` and `duration > 0`). Do **not** use the **Download** button's enabled state — it can be enabled while the clip is still rendering. Typical wait: 45–180 seconds depending on model and duration.
@@ -93,6 +95,8 @@ Never treat a mounted placeholder card or an enabled toolbar button as a finishe
 - **Audio (Music, Speech, Sound Effects)**: Wait for the generating indicator to clear and the waveform player(s) + Download button(s) to become visible. Typical wait: 15–90 seconds.
 
 Poll with short intervals (2–5 seconds) using targeted locator checks rather than repeated full-page snapshots.
+
+**Re-runs on the same page**: When a page shows one result in place (audio apps, Quick actions, Image Editor), the previous output, its player, and its **Download** button stay mounted while the next run is generating, so "result visible" checks pass immediately on the old output. Before clicking **Generate** again, record something that identifies the current result (the result image/audio `src`, the variation count, or the newest card's position), and wait until it changes.
 
 ## Quick Actions (`/quick-actions/...`)
 
@@ -102,6 +106,7 @@ Single-purpose Quick action pages (for example a product-ad B-roll or text-to-sp
 - **Cost and models**: A run can cost a large fixed number of credits, may use partner models, and may offer no cheaper `720p` draft. Read the cost shown next to the button and get explicit approval before running.
 - **Keep the tab open**: Some pages warn that closing or navigating away during generation loses progress. Do not navigate, reload, or reuse the tab until the result appears.
 - **Fixed outputs**: Outputs may have a fixed length and shot count (e.g., an 8-second multi-shot video). Plan the edit around that length rather than assuming it can be extended.
+- **Running again (more styles or retries)**: After the first result, the main button usually relabels to **Generate again** (a few pages, such as background removal, keep their original label). Match it by role with either name (e.g., `/^Generate( again)?$/i`) instead of an exact `Generate`. The previous result image (observed `alt="Generated result"`) and its **Download** stay mounted during the next run: record the current result's `src` before clicking and wait until it changes before reviewing or downloading.
 
 ## Uploading Local Files
 
@@ -140,9 +145,9 @@ Labels and test IDs are observed hints; find the equivalent control if they chan
 | Video Generate result | Result card → **Download** (same toolbar) — only after the `<video>` has loaded | One `.mp4` |
 | Several results at once | Select them in the **Generations** grid → **Download** in the selection toolbar | A single `.zip` (when bulk ZIP is enabled) or one file per item — unzip into the working directory if the user wants loose files |
 | Image Editor | Header **Download** saves with current settings; **More download options** opens **Download options** (Format **PNG**/**JPEG**, **Quality** for JPEG, estimated **Size**) → **Download** | `.png` (lossless, default for PNG sources) or `.jpg`; close the "Your download is complete" dialog afterwards |
-| Music | **Download** opens a menu → **Download music** | `Track <N> - <prompt>.wav`. When scoring an uploaded video, a video-with-music option renders an `.mp4` first (slower) |
+| Music | **Download** (observed `music-generation-download-button`) opens a menu → the **visible** **Download music** item (observed `download-soundtrack-option`; hidden copies exist) | `Track <N> - <prompt>.wav`. When scoring an uploaded video, a video-with-music option renders an `.mp4` first (slower) |
 | Speech | **Download** on the visible result panel | One audio file (typically `.wav`) |
-| Sound effects | Variation's **Audio actions** (`…`) menu → **Download** | `Firefly_audio_<prompt>_variation<N>.wav` |
+| Sound effects | Variation's **Audio actions** (`…`) menu → the **visible** **Download** item | `Firefly_audio_<prompt>_variation<N>.wav` |
 | Timeline export | Outer-page **Download** → **Download video** inside the editor iframe | `.mp4` served from a time-limited link; may not raise a browser `download` event (see below) |
 | Clip Video Editor | **Download** in the clip editor | `.mp4` |
 | Quick action | **Download** on the result | File named after the Quick action or prompt |
@@ -154,7 +159,25 @@ Labels and test IDs are observed hints; find the equivalent control if they chan
 2. For media, optionally check it with `ffprobe` (duration, resolution, audio stream) when available.
 3. Report the absolute path of every downloaded file and the asset it came from (app, prompt, model).
 
-**No `download` event or no file**: Exports started inside an iframe or rendered client-side may not emit a browser automation `download` event. Wait for Firefly's in-app success message (for example "Your video is now downloading"), then look for the new file in the browser tool's output folder and the Downloads folder and move it as above. If the success message appears but no file arrives, the automated browser may have blocked or aborted the download: retry once, then check the browser's download list. If it still fails and your browser tool shows network requests, fetch the export's time-limited file URL directly into the working directory (e.g., `curl -L -o "<working dir>/<name>.mp4" "<url>"`) before it expires; otherwise ask the user to click the download in their own browser window and tell you where it saved.
+**No `download` event or no file**: Start waiting for the download **before** clicking, and allow up to a minute — Firefly often fetches the whole file before the browser download begins. Exports started inside an iframe or rendered client-side may not emit a browser automation `download` event at all. Wait for Firefly's in-app success message (for example "Your video is now downloading"), then look for the new file in the browser tool's output folder and the Downloads folder and move it as above. If the success message appears but no file arrives, the automated browser may have blocked or aborted the download: retry once, then check the browser's download list. If it still fails and your browser tool shows network requests, fetch the export's time-limited file URL directly into the working directory (e.g., `curl -L -o "<working dir>/<name>.mp4" "<url>"`) before it expires; otherwise ask the user to click the download in their own browser window and tell you where it saved.
+
+**Audio results — save from the player**: If a Music, Speech, or Sound effects download produces no file (first confirm you clicked the *visible* menu item), save the result straight from its visible `<audio>` player. Read its source with `locator.evaluate(a => a.currentSrc || a.src)`, then:
+
+- **`blob:` URL** (already loaded in the page): with the run-code tool, click a temporary link and save the download:
+
+  ```js
+  const audio = page.locator('audio').filter({ visible: true }).nth(0); // pick the chosen variation
+  const src = await audio.evaluate(a => a.currentSrc || a.src);
+  const [d] = await Promise.all([
+    page.waitForEvent('download'),
+    page.evaluate(([url, name]) => { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); }, [src, '<name>.wav']),
+  ]);
+  await d.saveAs('<absolute working dir>/<name>.wav');
+  ```
+
+- **`https:` URL** (a time-limited link): browsers ignore a link's file name for other sites, so fetch it directly before it expires — `curl -L -o "<working dir>/<name>.wav" "<url>"` (PowerShell: `Invoke-WebRequest -Uri "<url>" -OutFile "<working dir>\<name>.wav"`).
+
+Name the file as Firefly would (see the table above) and verify it as usual.
 
 ## Error, Credit & Paywall Handling
 

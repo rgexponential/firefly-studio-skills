@@ -11,7 +11,7 @@ Generate text-to-video and image-to-video clips at `<base-url>/video-generate` (
 
 > **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
 
-1. Navigate to `https://firefly.adobe.com/video-generate` (or enter via **Generate video** from an image in Image Generate / Image Editor).
+1. Navigate to `<base-url>/video-generate` (or enter via **Generate video** from an image in Image Generate / Image Editor).
 2. Wait until the prompt bar, **Generate** button, and account avatar are visible (expand the prompt bar if collapsed).
 3. Configure model, keyframes (optional), aspect ratio, resolution, and duration, enter the motion prompt, and click **Generate**.
 
@@ -39,7 +39,7 @@ Generate text-to-video and image-to-video clips at `<base-url>/video-generate` (
    - Focus the prompt textbox, clear existing text (`Control+A`/`Meta+A` + `Backspace`), and insert a clear description of subject motion, camera movement, and atmosphere.
 6. **Generate and wait for completion**:
    - Video generation consumes more credits and takes longer than image generation (typically 45–180 seconds).
-   - Click **Generate** (observed `data-testid="ugi-generate-button"`), then watch the **newest result card**: it is complete only when a `<video>` element is mounted inside that card and its metadata has loaded (`readyState >= 1`, `duration > 0`). Do **not** treat an enabled **Download** button as completion — it can be enabled while the clip is still rendering.
+   - Click **Generate** (observed `data-testid="ugi-generate-button"`), then watch the **newest result card** (`getByRole('article')` — cards are `role="article"` elements, not `<article>` tags): it is complete only when a `<video>` element is mounted inside that card and its metadata has loaded (`readyState >= 1`, `duration > 0`). Do **not** treat an enabled **Download** button as completion — it can be enabled while the clip is still rendering.
 7. **Review and download**:
    - Capture a screenshot of the completed video card or inspect details via **Show details** in the history strip / **Grid view**.
    - Only when the user wants a local file: after the `<video>` has loaded, click **Download** on that card (observed `data-testid="toolbar-media-download"`), move the `.mp4` into the session working directory, and verify it is non-empty (optionally `ffprobe`; see **Guardrails**).

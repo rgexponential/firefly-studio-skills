@@ -11,7 +11,7 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
 
 > **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
 
-1. Navigate to `https://firefly.adobe.com/image-generate` (reusing an authenticated tab if open).
+1. Navigate to `<base-url>/image-generate` (reusing an authenticated tab if open).
 2. Wait until the prompt bar, **Generate** button, and account avatar are visible (expand the prompt bar if collapsed).
 3. Configure model and settings, enter the prompt, click **Generate**, and wait for decoded images.
 
@@ -24,9 +24,9 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
    - **Check the active model first** — Firefly remembers the last model used, which may be a higher-cost **Partner model** from a previous session. Read the model name and credit cost before generating. Prefer an **Adobe Firefly model** for commercial or client work unless the user asks for a specific partner model or needs a capability only a partner model offers (then say so in the plan).
    - Select the model that best fits the user's request — match explicit model requests, or pick a model supporting required capabilities (e.g., Elements `@`-mentions, image references, photorealism, typography, or stylized art).
    - Re-check available settings after switching models, since resolution, quality/effort, aspect ratio, and reference support vary by model.
-3. **Set aspect ratio, resolution, and quality (default to `720p` / standard)**:
+3. **Set aspect ratio, resolution, and quality (default to `720p` / `1K` / standard)**:
    - Open the **Aspect ratio** picker (observed `data-testid="ugi-aspect-ratio-picker"`) and choose the requested ratio (e.g., `16:9`, `1:1`, `9:16`, `4:3`, `3:4`). Note: attaching a reference image may lock aspect ratio to `Auto`.
-   - **Default to `720p`** (or the nearest standard/default resolution and effort tier if the model does not list `720p`) to keep generations fast and credit-efficient.
+   - **Default to `720p`** to keep generations fast and credit-efficient. Many image models name tiers by size instead (`512`, `1K`, `2K`, `4K`): there, `1K` is the default. Otherwise use the model's standard/default resolution and effort tier.
    - **Only** choose a higher resolution, quality, or effort setting (e.g., `1080p`, `2K`, `4K`, High/Ultra) when the user explicitly asks for high quality or a specific resolution/quality — then pick the nearest option supported by the selected model.
 4. **Attach references or Elements (optional)**:
    - Use **References (N)** in the prompt bar to pick existing images directly from **Generation history** (no download/upload needed) or upload external local files, or select **Element** / type `@` in the prompt to insert a saved Element mention pill.
@@ -34,7 +34,7 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
    - Focus the prompt textbox (`Describe what you want to generate`), clear any existing draft (`Control+A`/`Meta+A` + `Backspace`), and insert the prompt text. Confirm **Generate** becomes enabled.
 6. **Generate and wait for completion**:
    - **Close the settings popover explicitly** before touching the prompt: `Escape` may close only the inner picker menu and leave the popover open, where it intercepts prompt clicks. Click the **Generative settings** button again (or click an empty area outside), confirm the inner pickers are gone, then confirm the summary chip (e.g., `16:9 • 720p`), check the credit cost indicator if needed, then click **Generate** (observed `data-testid="ugi-generate-button"`).
-   - Wait until loading placeholders clear **and** the generated `<img>` elements in the **newest** result card have decoded (`complete && naturalWidth > 0`).
+   - Wait until loading placeholders clear **and** the generated `<img>` elements in the **newest** result card have decoded (`complete && naturalWidth > 0`). Cards are `role="article"` elements, not `<article>` tags — locate them with `getByRole('article')`.
 7. **Review and deliver**:
    - Take a screenshot or inspect the results in the feed, history filmstrip (oldest → newest), or **Grid view** (newest-first).
    - Click **Show details** on a thumbnail to verify prompt, model, and resolution metadata.

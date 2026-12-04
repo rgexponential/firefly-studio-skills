@@ -5,7 +5,7 @@ description: Create, browse, search, filter, and reference reusable Elements (ch
 
 # Firefly Elements
 
-Create, organize, and reference reusable **Characters**, **Locations**, and **Objects** across generations in Adobe Firefly (`https://firefly.adobe.com/image-generate` and `/video-generate`).
+Create, organize, and reference reusable **Characters**, **Locations**, and **Objects** across generations in Adobe Firefly (`<base-url>/image-generate` and `/video-generate`; default base URL `https://firefly.adobe.com`).
 
 ## Quick Start
 

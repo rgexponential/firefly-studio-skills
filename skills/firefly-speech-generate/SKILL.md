@@ -11,7 +11,7 @@ Generate voiceovers and narration at `<base-url>/generate/speech` (default `http
 
 > **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
 
-1. Navigate to `https://firefly.adobe.com/generate/speech` (reusing an authenticated tab if open).
+1. Navigate to `<base-url>/generate/speech` (reusing an authenticated tab if open).
 2. Wait until the script textbox, model/language pickers, voice carousel (with an active selected voice), and **Generate** button finish loading.
 3. Choose model, language, voice, and speed, enter the script, click **Generate**, confirm synthesis started, and pick or download the speech clip.
 
@@ -35,7 +35,7 @@ Generate voiceovers and narration at `<base-url>/generate/speech` (default `http
 6. **Generate and download**:
    - Click **Generate** (relabelled **Generate again** once a result exists), then confirm synthesis actually started (a processing message such as "We are processing your audio" or a generating indicator). With **Auto detect**, the first click may only resolve the language; if nothing is processing after a few seconds, click **Generate** once more — never click twice while processing is visible.
    - Wait for the generating indicator to clear and the **visible** speech result panel (showing the waveform player and `voice · language · speed` caption) to appear.
-   - Report the voice/language/speed used. Click **Download** on the visible result panel only when a local file is needed (audio, typically `.wav`); Firefly apps can pick the clip from **Generation history**. Then move it into the session working directory (see **Guardrails**).
+   - Report the voice/language/speed used. Click **Download** on the visible result panel only when a local file is needed (audio, typically `.wav`); Firefly apps can pick the clip from **Generation history**. Then move it into the session working directory (see **Guardrails**). If no file arrives, save it from the visible `<audio>` player — see [Audio results — save from the player](../firefly-studio/REFERENCE.md#verifying-a-download).
 
 ## Handoffs to Other Firefly Apps
 
