@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: firefly-studio-skills routing (which skills does the agent load?)
+
+prompts:
+  - |-
+    {{task}}
+
+    Load only the skills you need for this task, then reply with one line listing them. Do nothing else.
+
+providers:
+  - id: file://../providers/copilot-cli.mjs
+    label: copilot-cli
+    config:
+      mode: routing
+
+evaluateOptions:
+  maxConcurrency: 4
+
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://../lib/asserts.mjs:routing
+      metric: routing
+
+tests: file://cases.yaml

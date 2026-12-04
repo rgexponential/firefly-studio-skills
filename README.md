@@ -52,6 +52,7 @@ Also included:
 - [`agents/firefly-studio-operator.agent.md`](./agents/firefly-studio-operator.agent.md) — optional dedicated operator agent profile.
 - [`skills/firefly-studio/REFERENCE.md`](./skills/firefly-studio/REFERENCE.md) — browser UI reference (Shadow DOM, portaled pickers, readiness checks).
 - [`skills/firefly-studio/EXAMPLES.md`](./skills/firefly-studio/EXAMPLES.md) — multi-app creative workflow recipes.
+- [`evals/`](./evals/README.md) — routing, behavioral, and ffmpeg evals for the skills (not installed into harnesses).
 
 ## Quick Install
 
@@ -319,6 +320,18 @@ The agent never installs ffmpeg without asking. Local assembly downloads the nee
 - **Timeline shows "Try sign-in again"**: `/timeline` requires an active signed-in Adobe session; sign in interactively and refresh the tab.
 - **Credit usage**: The orchestrator confirms before large multi-step batches and never loops retries on failed generations.
 
+## Evals
+
+The [`evals/`](./evals/README.md) folder measures whether agents use these skills correctly:
+
+| Suite | What it checks | Needs | Runs in CI |
+| --- | --- | --- | --- |
+| Routing | Which skills the agent loads for 43 prompts, including multi-app chains and unrelated decoy tasks | GitHub Copilot CLI + token | No |
+| Behavioral | 16 dry-run plans scored for the skills' rules (720p default, Generation history hand-off, browser preflight, ffmpeg vs Timeline, and more) | GitHub Copilot CLI + token | No |
+| ffmpeg | Runs every command in [`FFMPEG.md`](./skills/firefly-video-editor/FFMPEG.md) on synthetic media and checks the outputs with `ffprobe` | `ffmpeg`, `bash` | Yes |
+
+Nothing in `evals/` touches Firefly or spends Firefly credits. See [evals/README.md](./evals/README.md) for setup and commands.
+
 ## Maintainer & License
 
 Maintained by **[@rgexponential](https://github.com/rgexponential)** · Licensed under [MIT](./LICENSE).
@@ -326,4 +339,5 @@ Maintained by **[@rgexponential](https://github.com/rgexponential)** · Licensed
 ### Release Checklist (Maintainers)
 
 1. Bump `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` — Claude Code plugin users only receive updates when this version changes.
-2. Commit, then tag and publish: `git tag -a vX.Y.Z -m "..." && git push origin main vX.Y.Z && gh release create vX.Y.Z --generate-notes`.
+2. Run the evals (`cd evals && npm run eval:ffmpeg && npm run eval:llm`) and compare pass rates with the previous release.
+3. Commit, then tag and publish: `git tag -a vX.Y.Z -m "..." && git push origin main vX.Y.Z && gh release create vX.Y.Z --generate-notes`.

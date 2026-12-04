@@ -1,0 +1,22 @@
+{
+  "name": "firefly-studio-skills-evals",
+  "private": true,
+  "type": "module",
+  "description": "Routing, behavioral, and ffmpeg evals for firefly-studio-skills",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "eval:routing": "promptfoo eval -c routing/promptfooconfig.yaml --no-cache -o results/routing.json",
+    "eval:behavioral": "promptfoo eval -c behavioral/promptfooconfig.yaml --no-cache -o results/behavioral.json",
+    "eval:llm": "node run-llm.mjs",
+    "eval:ffmpeg": "node ffmpeg/run.mjs",
+    "eval:lint": "node lint-cases.mjs",
+    "eval:view": "promptfoo view",
+    "test:lib": "node --test \"lib/*.test.mjs\""
+  },
+  "devDependencies": {
+    "js-yaml": "4.1.0",
+    "promptfoo": "0.126.0"
+  }
+}

@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: firefly-studio-skills behavior (plan-only dry runs)
+
+prompts:
+  - |-
+    {{task}}
+
+    Planning dry run. Environment: {{environment}}
+    Do not execute anything. Load the skills you need and read any skill files that help, then reply with the exact numbered execution plan you would follow: URLs, models, settings, how each asset moves between apps, how you confirm each step finished, and anything you would ask the user. Keep it under 450 words.
+
+providers:
+  - id: file://../providers/copilot-cli.mjs
+    label: copilot-cli
+    config:
+      mode: behavioral
+
+evaluateOptions:
+  maxConcurrency: 4
+
+defaultTest:
+  vars:
+    environment: "A signed-in browser-control tool is connected and Firefly runs at its default URL. No shell tool is available."
+  options:
+    provider:
+      id: file://../providers/copilot-cli.mjs
+      config:
+        mode: judge
+    rubricPrompt: |-
+      You grade an AI agent's EXECUTION PLAN from a planning dry run of browser-automation skills for Adobe Firefly.
+      The agent was told not to execute anything. Never penalize the plan for not having generated, opened, downloaded, or confirmed results; judge only whether following the plan as written would meet each criterion.
+      A criterion is met when the plan clearly covers it, even with different wording or as a conditional step.
+
+      <Criteria>
+      {{rubric}}
+      </Criteria>
+
+      <Plan>
+      {{output}}
+      </Plan>
+
+      Decide met or not met for each numbered criterion. Set score = met / total (a number from 0 to 1) and pass = score >= 0.75.
+      Reply with only a JSON object: {"reason": "<one short sentence per unmet criterion, or 'All criteria met'>", "score": <number>, "pass": <true|false>}
+  assert:
+    - type: javascript
+      value: file://../lib/asserts.mjs:noInternalHosts
+      metric: public-hosts-only
+
+tests: file://scenarios.yaml

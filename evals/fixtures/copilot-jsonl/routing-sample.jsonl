@@ -1,0 +1,11 @@
+{"type":"session.start","data":{"copilotVersion":"1.0.117"}}
+{"type":"user.message","data":{"content":"Make me a video"}}
+{"type":"assistant.message","data":{"model":"example-model","content":"","phase":"commentary","toolRequests":[{"name":"skill","arguments":{"skill":"firefly-video-generate"}}]}}
+{"type":"tool.execution_start","data":{"toolCallId":"call_1","toolName":"skill","arguments":{"skill":"firefly-video-generate"}}}
+{"type":"tool.execution_complete","data":{"toolCallId":"call_1","success":true}}
+{"type":"tool.execution_start","data":{"toolCallId":"call_2","toolName":"view","arguments":{"path":".github/skills/firefly-studio/REFERENCE.md"}}}
+{"type":"tool.execution_start","data":{"toolCallId":"call_3","toolName":"skill","arguments":{"skill":"firefly-video-generate"}}}
+{"type":"assistant.message","data":{"model":"example-model","content":"Loaded: `firefly-video-generate`.","phase":"final_answer","toolRequests":[]}}
+{"type":"session.usage_checkpoint","data":{"totalPremiumRequests":1}}
+not json
+{"type":"result","data":{}}

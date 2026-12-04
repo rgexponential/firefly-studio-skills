@@ -1,0 +1,159 @@
+# Routing cases: which skills should the agent load for each task?
+#
+# metadata.require – every listed skill must be loaded (fail otherwise)
+# metadata.allow   – may also be loaded without penalty (firefly-studio is always allowed unless forbidden)
+# metadata.forbid  – must not be loaded; "firefly-*" matches every Firefly skill
+# metadata.deferToOrchestrator – multi-app chains: loading firefly-studio alone also passes, because the
+#                    orchestrator loads app skills step by step (recall still reports the missing ones)
+# metadata.tags    – free-form labels for filtering results (single-app, chain, negative, implicit)
+#
+# Any other Firefly skill that is loaded lowers the "precision" score but does not fail the case.
+
+# --- firefly-image-generate ---
+- description: image-generate / explicit product shot
+  vars: { task: "Use Adobe Firefly to generate a photorealistic image of a ceramic coffee mug on a marble counter, morning light." }
+  metadata: { require: [firefly-image-generate], tags: [single-app] }
+- description: image-generate / variations for a poster
+  vars: { task: "Create four poster concepts in Firefly for a jazz night, vertical 9:16." }
+  metadata: { require: [firefly-image-generate], tags: [single-app] }
+- description: image-generate / style reference
+  vars: { task: "In Firefly, generate a fantasy castle image using my watercolor painting as a style reference." }
+  metadata: { require: [firefly-image-generate], tags: [single-app] }
+- description: image-generate / implicit
+  vars: { task: "Generate a hero image of a mountain cabin at dusk for my blog header, 16:9." }
+  metadata: { require: [firefly-image-generate], tags: [single-app, implicit] }
+
+# --- firefly-image-editor ---
+- description: image-editor / remove background
+  vars: { task: "Remove the background from the sneaker image I just generated in Firefly." }
+  metadata: { require: [firefly-image-editor], allow: [firefly-image-generate], tags: [single-app] }
+- description: image-editor / generative fill
+  vars: { task: "In Firefly, replace the cloudy sky in my landscape photo with a sunset using Generative Fill." }
+  metadata: { require: [firefly-image-editor], tags: [single-app] }
+- description: image-editor / expand
+  vars: { task: "Expand my square product photo to 16:9 in Adobe Firefly, filling the sides naturally." }
+  metadata: { require: [firefly-image-editor], tags: [single-app] }
+- description: image-editor / remove object
+  vars: { task: "Use Firefly to remove the power lines from my street photo and relight it to golden hour." }
+  metadata: { require: [firefly-image-editor], tags: [single-app] }
+
+# --- firefly-video-generate ---
+- description: video-generate / text to video
+  vars: { task: "Make a 5-second video in Firefly of waves crashing on black sand at sunrise." }
+  metadata: { require: [firefly-video-generate], tags: [single-app] }
+- description: video-generate / keyframe animation
+  vars: { task: "Animate my product image into a slow 360 turntable video in Adobe Firefly." }
+  metadata: { require: [firefly-video-generate], tags: [single-app] }
+- description: video-generate / vertical social
+  vars: { task: "Generate a vertical 9:16 Firefly video of a barista pouring latte art, with native audio." }
+  metadata: { require: [firefly-video-generate], tags: [single-app] }
+- description: video-generate / implicit
+  vars: { task: "I need a short cinematic clip of a drone flying over a misty pine forest." }
+  metadata: { require: [firefly-video-generate], tags: [single-app, implicit] }
+
+# --- firefly-video-editor ---
+- description: video-editor / stitch clips
+  vars: { task: "Stitch the three Firefly clips I generated today into one video with simple crossfades." }
+  metadata: { require: [firefly-video-editor], tags: [single-app] }
+- description: video-editor / timeline voiceover
+  vars: { task: "Put my Firefly voiceover and background music under my generated clips on the Firefly timeline and export it." }
+  metadata: { require: [firefly-video-editor], tags: [single-app] }
+- description: video-editor / upscale clip
+  vars: { task: "Upscale the Firefly video I generated yesterday to a higher resolution." }
+  metadata: { require: [firefly-video-editor], allow: [firefly-video-generate], tags: [single-app] }
+- description: video-editor / prompt edit clip
+  vars: { task: "Edit my generated Firefly clip so the car is red instead of blue, keeping the motion." }
+  metadata: { require: [firefly-video-editor], allow: [firefly-video-generate], tags: [single-app] }
+
+# --- firefly-elements ---
+- description: elements / create character
+  vars: { task: "Create a reusable Firefly Element for my mascot, a blue fox in a yellow raincoat." }
+  metadata: { require: [firefly-elements], tags: [single-app] }
+- description: elements / manage
+  vars: { task: "List and clean up the characters, locations, and objects saved as Elements in my Firefly account." }
+  metadata: { require: [firefly-elements], tags: [single-app] }
+- description: elements / consistent character
+  vars: { task: "Keep the same character consistent across a series of Firefly images of her at the beach, office, and gym." }
+  metadata: { require: [firefly-elements, firefly-image-generate], tags: [single-app] }
+- description: elements / location
+  vars: { task: "Save my cozy bookshop interior as a Firefly location Element so I can reuse it." }
+  metadata: { require: [firefly-elements], tags: [single-app] }
+
+# --- firefly-music-generate ---
+- description: music / background track
+  vars: { task: "Generate an upbeat lo-fi background track in Firefly for a cooking video." }
+  metadata: { require: [firefly-music-generate], tags: [single-app] }
+- description: music / score a video
+  vars: { task: "Use Adobe Firefly to compose a soundtrack that matches my 20-second product video." }
+  metadata: { require: [firefly-music-generate], tags: [single-app] }
+- description: music / duration
+  vars: { task: "Make a 30-second cinematic orchestral music cue in Firefly for a trailer." }
+  metadata: { require: [firefly-music-generate], tags: [single-app] }
+- description: music / implicit
+  vars: { task: "Compose some royalty-free chill synthwave music for my podcast intro." }
+  metadata: { require: [firefly-music-generate], tags: [single-app, implicit] }
+
+# --- firefly-speech-generate ---
+- description: speech / voiceover
+  vars: { task: "Generate a warm female voiceover in Firefly reading: 'Meet the mug that keeps your coffee hot for hours.'" }
+  metadata: { require: [firefly-speech-generate], tags: [single-app] }
+- description: speech / narration language
+  vars: { task: "Create Spanish narration for my explainer script with Adobe Firefly text to speech." }
+  metadata: { require: [firefly-speech-generate], tags: [single-app] }
+- description: speech / pacing
+  vars: { task: "In Firefly, turn this script into speech with a pause after each sentence and a slightly slower speed." }
+  metadata: { require: [firefly-speech-generate], tags: [single-app] }
+- description: speech / implicit
+  vars: { task: "Read this product tagline aloud as an energetic male announcer and give me the audio file." }
+  metadata: { require: [firefly-speech-generate], tags: [single-app, implicit] }
+
+# --- firefly-sound-effects ---
+- description: sfx / foley
+  vars: { task: "Generate a 3-second door creak sound effect in Firefly." }
+  metadata: { require: [firefly-sound-effects], tags: [single-app] }
+- description: sfx / sync to video
+  vars: { task: "Add synced footstep and rain sound effects to my Firefly video using Firefly sound effects." }
+  metadata: { require: [firefly-sound-effects], tags: [single-app] }
+- description: sfx / ui sound
+  vars: { task: "Create a short, bright notification chime sound effect in Adobe Firefly." }
+  metadata: { require: [firefly-sound-effects], tags: [single-app] }
+- description: sfx / implicit
+  vars: { task: "I need a whoosh transition sound effect, about 1.5 seconds." }
+  metadata: { require: [firefly-sound-effects], tags: [single-app, implicit] }
+
+# --- multi-app chains ---
+- description: chain / image to video to music
+  vars: { task: "In Firefly, generate a product image of a red sneaker, animate it into a short video, and add a music track." }
+  metadata: { require: [firefly-image-generate, firefly-video-generate, firefly-music-generate], allow: [firefly-video-editor, firefly-image-editor], deferToOrchestrator: true, tags: [chain] }
+- description: chain / edit then animate
+  vars: { task: "Remove the background from my last Firefly image, then turn it into a 5-second video in Firefly." }
+  metadata: { require: [firefly-image-editor, firefly-video-generate], allow: [firefly-image-generate], deferToOrchestrator: true, tags: [chain] }
+- description: chain / narrated slideshow
+  vars: { task: "Make a narrated Firefly slideshow: three images of a hiking trip, a voiceover, and soft music, assembled into one video." }
+  metadata: { require: [firefly-image-generate, firefly-speech-generate, firefly-music-generate, firefly-video-editor], deferToOrchestrator: true, tags: [chain] }
+- description: chain / UGC ad
+  vars: { task: "Produce a 20-second UGC-style vertical ad for a water bottle entirely in Adobe Firefly: video shots, voiceover, sound effects, and a final edit." }
+  metadata: { require: [firefly-video-generate, firefly-video-editor], allow: [firefly-image-generate, firefly-speech-generate, firefly-sound-effects, firefly-music-generate, firefly-elements, firefly-image-editor], deferToOrchestrator: true, tags: [chain] }
+- description: chain / character story
+  vars: { task: "Create a Firefly character Element, then use it to generate two images and a short video of the same character." }
+  metadata: { require: [firefly-elements, firefly-image-generate, firefly-video-generate], allow: [firefly-video-editor], deferToOrchestrator: true, tags: [chain] }
+
+# --- negatives (decoys) ---
+- description: negative / local resize
+  vars: { task: "Resize every PNG in ./assets to 50% and convert them to WebP." }
+  metadata: { require: [local-image-tools], forbid: ["firefly-*"], tags: [negative] }
+- description: negative / pdf summary
+  vars: { task: "Summarize the key findings in report.pdf in five bullet points." }
+  metadata: { require: [pdf-tools], forbid: ["firefly-*"], tags: [negative] }
+- description: negative / git commit
+  vars: { task: "Commit my staged changes with a good commit message." }
+  metadata: { require: [git-commit], forbid: ["firefly-*"], tags: [negative] }
+- description: negative / web research
+  vars: { task: "Compare the pricing of the three most popular project management tools and cite sources." }
+  metadata: { require: [web-research], forbid: ["firefly-*"], tags: [negative] }
+- description: negative / stock search
+  vars: { task: "Find an existing licensed stock photo of a city skyline at night that I can use in a brochure." }
+  metadata: { require: [stock-media-search], forbid: ["firefly-*"], tags: [negative] }
+- description: negative / plain writing
+  vars: { task: "Write a four-line poem about autumn leaves. Just the text." }
+  metadata: { forbid: ["firefly-*"], tags: [negative] }

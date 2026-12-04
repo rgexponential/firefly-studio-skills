@@ -59,7 +59,7 @@ jobs:
 
       - name: Check for unresolved placeholders or internal URLs
         run: |
-          if grep -rnE "<owner>|corp\.adobe\.com|firefly-stage" README.md skills/ agents/ .claude-plugin/; then
+          if grep -rnE --exclude-dir=node_modules --exclude-dir=results "<owner>|corp\.adobe\.com|firefly-stage" README.md skills/ agents/ .claude-plugin/ evals/; then
             echo "Found unresolved placeholder or internal URL" >&2
             exit 1
           fi
@@ -79,3 +79,34 @@ jobs:
             "$GITHUB_WORKSPACE/install.sh" --target claude --scope project --uninstall
           )
           rm -rf "$TMPDIR"
+
+  evals:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: evals
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: evals/package-lock.json
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Install eval dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint eval cases
+        run: npm run eval:lint
+
+      - name: Unit-test eval helpers
+        run: npm run test:lib
+
+      - name: Run ffmpeg recipe evals
+        run: npm run eval:ffmpeg
