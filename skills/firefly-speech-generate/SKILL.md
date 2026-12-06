@@ -21,19 +21,20 @@ Generate voiceovers and narration at `<base-url>/generate/speech` (default `http
    - After page load (and after switching **Model** or **Language**), wait until a voice is selected in the voice carousel before reading or changing voice selection.
 2. **Choose Model and Language (if requested)**:
    - Open the **Model** picker (e.g., Firefly Speech or available partner models) and pick the requested option from the portaled dropdown at page scope.
-   - Open the **Language** picker beside it and choose the target language/locale explicitly — avoid leaving it on **Auto detect**.
+   - Open the **Language** `combobox` (`Select a language`) beside it — click the `combobox` itself rather than an inner button (clicking an inner button can toggle/close unexpectedly) — and choose the target language/locale explicitly rather than leaving it on **Auto detect**. After selection, the control's accessible text includes the chosen language (for example `"Hindi\nSelect a language"`).
 3. **Select a Voice**:
-   - Browse the voice carousel or click **View all voices** to open the full voice modal (searchable/filterable by characteristics such as gender, age, or style).
+   - Browse the voice carousel or click **View more** (on older builds **View all voices**) to expand the full voice list (searchable/filterable by characteristics such as gender, age, or style). It may open an inline panel with a **Go back** button rather than a `role="dialog"` modal.
    - Select the requested voice and confirm it shows as active.
 4. **Set Speed & delivery sliders (optional)**:
    - Adjust the **Speed** slider (`role="slider"`, range `0.7`–`1.5`, default `1.0`) and any secondary delivery/pitch slider (`-3` to `+3`, default `0`) if shown and requested.
 5. **Enter the Script**:
    - Focus the **Script editor** textbox, clear any existing text (`Control+A`/`Meta+A` + `Backspace`), and type/insert the narration script so input events fire and enable **Generate**.
    - Stay within the character counter limit (e.g., `5000` chars).
-   - **Tone tags are model- and language-dependent.** Only insert `[tone]` tags when an **Add tone** control is visible, and insert them through it. If it is absent (e.g., Firefly Speech in some locales shows only **Add text** / **Add pause**), do not type bracketed tags — they may be read aloud. Shape delivery with punctuation, sentence breaks, **Add pause**, voice choice, and **Speed**.
+   - **Tone tags are model- and language-dependent.** Only insert `[tone]` tags when an **Add tone** control is visible, and insert them through it. If it is absent (e.g., Firefly Speech in locales such as Hindi exposes only **Add Text** / **Add Pause**), do not type bracketed tags — they may be read aloud. Shape delivery with punctuation, sentence breaks, **Add pause**, voice choice, and **Speed**.
    - Optionally pick a **"Try a sample"** script if the user wants a quick demo.
 6. **Generate and download**:
-   - Click **Generate** (relabelled **Generate again** once a result exists), then confirm synthesis actually started (a processing message such as "We are processing your audio" or a generating indicator). With **Auto detect**, the first click may only resolve the language; if nothing is processing after a few seconds, click **Generate** once more — never click twice while processing is visible.
+   - Click **Generate** (relabelled **Generate again** once a result exists), and **immediately check for a credit-cost confirmation modal** (`Cancel` / `Continue`, observed `data-testid="credit-cost-dialog-confirm-button"`). Waiting for synthesis without dismissing this modal will time out; click **Continue** if the credit spend is within the user's approved plan (otherwise pause and confirm — see [Error, Credit & Paywall Handling](../firefly-studio/REFERENCE.md#error-credit--paywall-handling)).
+   - Confirm synthesis actually started (a processing message such as "We are processing your audio" or a generating indicator). With **Auto detect**, the first click may only resolve the language; if nothing is processing after a few seconds (and no confirmation dialog is open), click **Generate** once more — never click twice while processing is visible.
    - Wait for the generating indicator to clear and the **visible** speech result panel (showing the waveform player and `voice · language · speed` caption) to appear.
    - Report the voice/language/speed used. Click **Download** on the visible result panel only when a local file is needed (audio, typically `.wav`); Firefly apps can pick the clip from **Generation history**. Then move it into the session working directory (see **Guardrails**). If no file arrives, save it from the visible `<audio>` player — see [Audio results — save from the player](../firefly-studio/REFERENCE.md#verifying-a-download).
 

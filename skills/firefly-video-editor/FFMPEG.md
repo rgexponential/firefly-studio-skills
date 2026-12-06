@@ -106,6 +106,8 @@ ffmpeg -n -ss 2 -i joined.mp4 -t 4 -c:v libx264 -crf 20 -c:a aac -b:a 192k -movf
 ffmpeg -n -i joined.mp4 -vf "fade=t=in:st=0:d=0.5,fade=t=out:st=14.5:d=0.5" -af "afade=t=in:st=0:d=0.5,afade=t=out:st=14.5:d=0.5,loudnorm=I=-16:TP=-1.5:LRA=11" -c:v libx264 -crf 20 -c:a aac -b:a 192k -ar 48000 -movflags +faststart final.mp4
 ```
 
+> **Mixing Firefly audio stems**: Raw Firefly Speech, Music, and Sound Effects stems vary widely in loudness and peak level (for example, SFX stems can range from ~`-35 LUFS` ambient beds to `-10 LUFS` impacts peaking at `0.0 dBTP`, while Speech sits around `-21 LUFS`). Always apply `loudnorm=I=-16:TP=-1.5:LRA=11` (either per-stem before mixing or on the final mix) when assembling Firefly audio locally so levels stay balanced and clip-free.
+
 ## 5. Verify the Output
 
 ```bash

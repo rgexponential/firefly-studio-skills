@@ -33,7 +33,7 @@ The full JSON/TOML snippets for Cursor, OpenCode, and Codex are in the repositor
 ## Authentication & Session Readiness
 
 1. Navigate to the target route on the resolved base URL (`<base-url>/image-generate`, etc.) and wait for the page load event. Stay on that origin for every later step — opening the default host instead of the user's starts a separate, signed-out session.
-2. **Let auth settle before interacting**: Firefly may paint its UI shell first and then redirect to an Adobe sign-in host (for example `auth.services.adobe.com` or `*.adobelogin.com`) a few seconds later, including federated/SSO "Loading, please wait…" hops that return on their own. Poll the URL for ~5–30 seconds until it stays on the Firefly host before clicking anything — a click that lands mid-redirect will time out.
+2. **Let auth settle before interacting**: Firefly may paint its UI shell first and then redirect to an Adobe or corporate SSO sign-in host (for example `auth.services.adobe.com`, `auth-stg1.services.adobe.com`, `*.adobelogin.com`, or `adobe.okta.com`) a few seconds later, including multi-hop federated/SSO "Loading, please wait…" chains that can take ~20–25 seconds and return on their own. Poll the URL for ~5–30 seconds until it stays on the Firefly host before clicking anything — a click that lands mid-redirect will time out.
 3. Confirm the URL is on the Firefly host (not an Adobe authentication host) and no **Sign in** button is blocking generation.
 4. Confirm the signed-in profile avatar is visible in the top navigation bar.
 5. If the user is signed out or a sign-in form **stays** visible (initially or mid-session after token expiry):
@@ -66,7 +66,7 @@ Firefly is built with Adobe Spectrum Web Components (`sp-picker`, `sp-menu-item`
 - **Hover + focus for nav flyouts**: In the left Primary navigation rail (`Image`, `Video`, `Audio`), hover and focus the category link to open its flyout menu before clicking a destination menu item (or navigate directly by URL).
 - **Floating prompt bar occlusion**: The prompt bar floats over the bottom of the results feed. Before clicking a result card, thumbnail, or its toolbar, scroll it to the top of the viewport (`element.scrollIntoView({ block: 'start' })`) — `scrollIntoViewIfNeeded()` can leave it underneath the bar. If a click is intercepted, scroll again rather than force-clicking.
 - **Hidden duplicate copies — always target the visible one**: Firefly often mounts the same control more than once (desktop and mobile layouts, plus pre-rendered menus) and hides the extras with CSS. On the audio apps this covers the result panel **and** the prompt tag inputs, duration fields, **Generate**, and download menu items. `.first()` frequently resolves to a hidden copy and times out with "element is not visible". Filter every locator to visible elements (Playwright `locator.filter({ visible: true })`, `>> visible=true`, or `:visible`), and if a locator still matches several visible elements, scope it to the visible panel or open menu.
-- **Result cards are `role="article"`**: Feed cells on Image and Video Generate are elements with `role="article"`, not native `<article>` tags. Use `getByRole('article')` (the newest card is usually the last one); a CSS `article` selector can match nothing.
+- **Result cards are `role="article"` in a virtualized feed**: Feed cells on Image and Video Generate are elements with `role="article"`, not native `<article>` tags — use `getByRole('article')` (a CSS `article` selector can match nothing). The feed is **virtualized** and often keeps only a small window (e.g., ~3 cards) mounted in the DOM, so `articles.count() > beforeCount` can time out and `articles.last()` can select the wrong card in multi-generation loops. Identify the new card by snapshotting existing `img.src` (or `<video>` `src`) values before clicking **Generate** and matching an unseen `src` and/or the prompt's `<img alt>` prefix.
 
 ## Prompt & Script Entry
 
@@ -87,14 +87,16 @@ Firefly is built with Adobe Spectrum Web Components (`sp-picker`, `sp-menu-item`
 
 ## Waiting for Generations to Complete
 
-Never treat a mounted placeholder card or an enabled toolbar button as a finished asset. Scope every check to the **specific result card** you generated (usually the newest `getByRole('article')`; loading placeholders are also `role="article"` but marked `aria-busy="true"`), not the whole page:
+Never treat a mounted placeholder card or an enabled toolbar button as a finished asset. Scope every check to the **specific result card** you generated (loading placeholders are also `role="article"` but marked `aria-busy="true"`), not the whole page. Because the feed is virtualized, do not wait on `articles.count() > beforeCount` or assume `articles.last()` is the new result:
 
-- **Images**: Wait for any loading spinner/gradient overlay to disappear **and** verify the rendered `<img>` has `complete === true && naturalWidth > 0`. Typical wait: 10–45 seconds.
+- **Images**: Snapshot existing `img.src` values before clicking **Generate**, then wait for loading spinners/gradient overlays to disappear **and** match the new card by an unseen `img.src` + `<img alt>` prefix (Firefly populates `alt` with the start of the prompt) with `complete === true && naturalWidth > 0`. Typical wait: 10–45 seconds.
 - **Videos**: Wait until a `<video>` element is mounted **inside the target result card** and its metadata has loaded (`readyState >= 1` and `duration > 0`). Do **not** use the **Download** button's enabled state — it can be enabled while the clip is still rendering. Typical wait: 45–180 seconds depending on model and duration.
 - **Image Editor edits**: Wait for the in-progress gradient overlay to disappear, the canvas to settle, and a new selected entry to appear in the **Media history** strip (the header title also updates to the edit). Typical wait: 10–60 seconds.
 - **Audio (Music, Speech, Sound Effects)**: Wait for the generating indicator to clear and the waveform player(s) + Download button(s) to become visible. Typical wait: 15–90 seconds.
 
 Poll with short intervals (2–5 seconds) using targeted locator checks rather than repeated full-page snapshots.
+
+**One generation per browser tool call**: Submit and wait for **at most one generation per `run_code` / browser tool call** (especially for 2K/4K images, video, or >1 minute music). Chaining multiple generations inside a single call risks hitting the ~60-second MCP request timeout (`McpError -32001`). If a tool call does time out while waiting, the page continues generating in the background — inspect the page for the finished result rather than clicking **Generate** again.
 
 **Re-runs on the same page**: When a page shows one result in place (audio apps, Quick actions, Image Editor), the previous output, its player, and its **Download** button stay mounted while the next run is generating, so "result visible" checks pass immediately on the old output. Before clicking **Generate** again, record something that identifies the current result (the result image/audio `src`, the variation count, or the newest card's position), and wait until it changes.
 
@@ -181,7 +183,8 @@ Name the file as Firefly would (see the table above) and verify it as usual.
 
 ## Error, Credit & Paywall Handling
 
-- **Cost indicator**: Check the credit cost or free daily generations indicator next to **Generate** before kicking off expensive or multi-step runs.
+- **Cost indicator**: Check the credit cost or free daily generations indicator next to **Generate** (for example, the `Generation cost` button/chip showing `"Uses N credits"`) before kicking off expensive or multi-step runs.
+- **Credit-cost confirmation modal**: Some generations (notably Speech and higher-cost models) open a blocking confirmation dialog (`Cancel` / `Continue`, observed `data-testid="credit-cost-dialog-confirm-button"`) right after clicking **Generate**. Check for it immediately after submitting — waiting for synthesis without dismissing it will time out. Click **Continue** only if the credit spend is within the user's approved plan; otherwise pause and confirm with the user.
 - **Paywall / quota reached**: If an upgrade or paywall dialog opens, stop immediately and inform the user.
 - **Generation failure / policy block**: Read the exact text from the error banner or toast. If it's a content-guideline or prompt issue, suggest a revised prompt and confirm before retrying; if it's a transient network error, retry at most once unless asked.
 
