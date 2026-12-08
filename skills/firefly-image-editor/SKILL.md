@@ -28,7 +28,7 @@ Inspect the editor toolbar via accessibility snapshot to see the tools available
 
 | Goal | Tool | How to Operate |
 | --- | --- | --- |
-| Natural-language edit | **Prompt** | Expand the prompt bar if collapsed, pick a model (and aspect ratio if needed) in the **Generative settings** popover, clear & enter the edit instruction, click **Generate**. |
+| Natural-language edit | **Prompt** | Expand the prompt bar if collapsed, pick the best model for the edit task (unless the user specifies one; do not downgrade for credits) and aspect ratio if needed in the **Generative settings** popover, clear & enter the edit instruction, click **Generate**. |
 | Add or replace a region | **Generative Fill / Insert** | Select the brush/mask tool, paint or select the target area, enter a prompt describing what to insert, click **Generate**. |
 | Erase unwanted objects | **Remove / Erase** | Paint over the unwanted object and click **Remove** / **Generate**. |
 | Extend canvas / change ratio | **Expand** | Select **Expand**, pick an aspect ratio or drag corner handles, optionally add a prompt, click **Generate**. |

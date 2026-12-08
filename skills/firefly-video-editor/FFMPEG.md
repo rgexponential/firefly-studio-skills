@@ -33,7 +33,7 @@ On Windows, replace `grep -E "a|b"` with `findstr "a b"`.
 
 ## 3. Normalize Clips to One Spec
 
-Concatenation and transitions need identical resolution, frame rate, pixel format, and audio layout. Choose the target from the sources (do not upscale; default 720p class): `1280:720` (16:9), `720:1280` (9:16), `720:720` (1:1). Examples use 16:9 at 30 fps.
+Concatenation and transitions need identical resolution, frame rate, pixel format, and audio layout. Choose the target from the sources (do not upscale — e.g., `1920:1080` / `1080:1920` for 1080p sources, or `1280:720` / `720:1280` / `720:720` for 720p sources). Examples below use 16:9 at 30 fps.
 
 Clip **with** audio:
 

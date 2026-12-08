@@ -18,22 +18,27 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
 ## Workflow
 
 1. **Inspect current settings**: Read the page accessibility snapshot to see the active model, aspect ratio, resolution/quality, and any attached references. Use **Clear all** if prior references or settings would interfere (note: **Clear all** keeps the selected model).
-2. **Open Generative settings & choose an appropriate model**:
+2. **Open Generative settings & choose the best model for the task/domain**:
    - Model, Aspect ratio, and Resolution live in the **Generative settings** popover (button named `Generative settings`; observed `data-testid="ugi-generative-settings-button"`). It toggles, so click it only if the inner pickers are not already visible — see [REFERENCE.md](../firefly-studio/REFERENCE.md#spectrum-web-components--shadow-dom).
    - Open the **Model** picker and inspect available **Adobe models** and **Partner models** at page scope.
-   - **Check the active model first** — Firefly remembers the last model used, which may be a higher-cost **Partner model** from a previous session. Read the model name and credit cost before generating. Prefer an **Adobe Firefly model** for commercial or client work unless the user asks for a specific partner model or needs a capability only a partner model offers (then say so in the plan).
-   - Select the model that best fits the user's request — match explicit model requests, or pick a model supporting required capabilities (e.g., Elements `@`-mentions, image references, photorealism, typography, or stylized art).
+   - **Check the active model first** — Firefly remembers the last model used from a previous session, which may not be the best fit for the current prompt.
+   - Unless the user explicitly specifies a model (or asks for a commercially safe Adobe-only model), select the **best model appropriate to the task or domain**:
+     - **Photorealistic scenes, portraits, or editorial photography**: choose the strongest photorealism-oriented model available in the picker.
+     - **3D realistic renders, product visuals, or material/architectural lighting**: choose a model that excels at 3D realism and crisp material/lighting fidelity.
+     - **Typography / text-in-image / graphic design**: choose a model strong at accurate text rendering and layout.
+     - **Stylized illustration, concept art, or painterly styles**: choose a model suited to expressive stylized artwork.
+     - **Elements (`@`-mentions) or image-reference workflows**: choose the strongest model that supports those reference controls.
+   - **Do not worry about credits** or avoid partner models to save credits unless the user explicitly asks about credit limits or specifies a model.
    - Re-check available settings after switching models, since resolution, quality/effort, aspect ratio, and reference support vary by model.
-3. **Set aspect ratio, resolution, and quality (default to `720p` / `1K` / standard)**:
+3. **Set aspect ratio, resolution, and quality for the best result**:
    - Open the **Aspect ratio** picker (observed `data-testid="ugi-aspect-ratio-picker"`) and choose the requested ratio (e.g., `16:9`, `1:1`, `9:16`, `4:3`, `3:4`). Note: attaching a reference image may lock aspect ratio to `Auto`.
-   - **Default to `720p`** for drafts and standard requests to keep generations fast and credit-efficient. Many image models name tiers by size instead (`512`, `1K`, `2K`, `4K`): there, `1K` is the default. Otherwise use the model's standard/default resolution and effort tier.
-   - **Only** choose a higher resolution, quality, or effort setting (e.g., `1080p`, `2K`, `4K`, High/Ultra) when the user explicitly asks for high quality, print/final `1080p`+ deliverables (e.g., `2K` for stills that will be panned/zoomed with Ken Burns motion in a `1080p` video), or a specific resolution/quality — then pick the nearest option supported by the selected model. Check the live **Generation cost** chip (`button "Generation cost"`, e.g., `"Uses 40 credits"`) before running batches.
+   - Choose **resolution and quality/effort for the best result** appropriate to the deliverable (for example, `2K` / High / Ultra when supported — especially for final assets, print, or `1080p`+ video stills that will be panned/zoomed). Do **not** downgrade to `720p`/`1K` drafts to conserve credits unless the user explicitly asks for fast drafts, a lower resolution, or credit limits.
 4. **Attach references or Elements (optional)**:
    - Use **References (N)** in the prompt bar to pick existing images directly from **Generation history** (no download/upload needed) or upload external local files, or select **Element** / type `@` in the prompt to insert a saved Element mention pill.
 5. **Enter the prompt**:
    - Focus the prompt textbox (`Describe what you want to generate`), clear any existing draft (`Control+A`/`Meta+A` + `Backspace`), and insert the prompt text. Confirm **Generate** becomes enabled.
 6. **Generate and wait for completion**:
-   - **Close the settings popover explicitly** before touching the prompt: `Escape` may close only the inner picker menu and leave the popover open, where it intercepts prompt clicks. Click the **Generative settings** button again (or click an empty area outside), confirm the inner pickers are gone, confirm the **Image** mode toggle is active (not **Video**), confirm the summary chip (e.g., `16:9 • 720p`), and check the **Generation cost** chip if needed.
+   - **Close the settings popover explicitly** before touching the prompt: `Escape` may close only the inner picker menu and leave the popover open, where it intercepts prompt clicks. Click the **Generative settings** button again (or click an empty area outside), confirm the inner pickers are gone, confirm the **Image** mode toggle is active (not **Video**), and confirm the summary chip (e.g., `16:9 • 2K`).
    - **Target the prompt bar's Generate button precisely**: never match an unscoped `/^Generate/i` locator — every feed card has a **Generate video** button (`toolbar-media-generate-video`), and clicking it silently switches the prompt bar from **Image** to **Video** mode. Scope to the **Prompt** region (exact name `Generate`) or use `data-testid="ugi-generate-button"`.
    - **Handle virtualized feed waiting**: Before clicking **Generate**, snapshot the `src` values of existing feed `<img>` elements. The Generations feed is virtualized (often keeping only ~3 `role="article"` cards in the DOM), so `articles.count() > beforeCount` can time out and `articles.last()` can pick the wrong card in multi-image loops. Wait until loading placeholders clear **and** a `role="article"` card contains an unseen `<img>` whose `alt` prefix matches the prompt (Firefly populates `alt` with the first ~30 chars of the prompt) and has decoded (`complete && naturalWidth > 0`). Submit and wait for one generation per browser tool call — see [REFERENCE.md](../firefly-studio/REFERENCE.md#waiting-for-generations-to-complete).
 7. **Review and deliver**:
@@ -49,5 +54,5 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
 ## Guardrails
 
 - **Downloads go to the session working directory**: the browser first saves to its Downloads folder or the browser tool's output folder (Playwright MCP: `.playwright-mcp/` or the path in `Downloaded file … to "…"`). That is not the destination: resolve the working directory (`pwd`) before clicking Download, move each file there without overwriting, confirm it is non-empty, and report its absolute path. See [Downloads](../firefly-studio/REFERENCE.md#downloads-always-to-the-session-working-directory).
-- Confirm before running large multi-prompt batches that consume significant generative credits.
+- Do not pause to warn about credits for image generations unless the user explicitly asked to monitor or limit credit spend.
 - If a paywall, credit limit, or content-policy banner appears, stop and report the exact message to the user.

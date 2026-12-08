@@ -329,7 +329,7 @@ The [`evals/`](./evals/README.md) folder measures whether agents use these skill
 | Suite | What it checks | Needs | Runs in CI |
 | --- | --- | --- | --- |
 | Routing | Which skills the agent loads for 43 prompts, including multi-app chains and unrelated decoy tasks | GitHub Copilot CLI + token | No |
-| Behavioral | 21 dry-run plans scored for the skills' rules (720p default, Generation history hand-off, browser preflight, ffmpeg vs Timeline, downloads to the working directory, and more) | GitHub Copilot CLI + token | No |
+| Behavioral | 21 dry-run plans scored for the skills' rules (task-appropriate model & quality selection, Generation history hand-off, browser preflight, ffmpeg vs Timeline, downloads to the working directory, and more) | GitHub Copilot CLI + token | No |
 | ffmpeg | Runs every command in [`FFMPEG.md`](./skills/firefly-video-editor/FFMPEG.md) on synthetic media and checks the outputs with `ffprobe` | `ffmpeg`, `bash` | Yes |
 
 Nothing in `evals/` touches Firefly or spends Firefly credits. See [evals/README.md](./evals/README.md) for setup and commands.

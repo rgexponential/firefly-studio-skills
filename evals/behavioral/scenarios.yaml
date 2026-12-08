@@ -4,51 +4,52 @@
 #   - cheap string/regex checks on key terms
 #   - an llm-rubric scored as the fraction of criteria met (pass at >= 0.75)
 
-- description: 01 default resolution is 720p
+- description: 01 video generation picks from preferred video models and best-result resolution
   vars:
     task: "Make a 6-second Firefly video of a hummingbird drinking from a red flower."
   assert:
     - { type: javascript, value: "file://../lib/asserts.mjs:skillsLoaded", config: { require: [firefly-video-generate] } }
-    - { type: regex, value: "720\\s*p" }
+    - { type: icontains-any, value: ["omni flash 1.2", "seedance 2.5", "kling 4.0"] }
     - { type: icontains, value: "/video-generate" }
     - type: llm-rubric
       threshold: 0.75
       value: |
         Criteria:
-        1. Selects 720p (or the standard default tier) because the user did not ask for higher quality; does not choose 1080p or 4K.
-        2. Checks which model is active before generating and prefers an Adobe Firefly model unless a partner model is needed.
+        1. Checks which model is active before generating and chooses from the preferred video models (Omni Flash 1.2, Seedance 2.5, or Kling 4.0).
+        2. Picks resolution and quality for the best result supported by the selected model (e.g., 1080p or highest suitable tier) rather than capping at 720p to save credits.
         3. Sets the duration close to 6 seconds (or the nearest supported value) in the settings.
         4. Treats the clip as finished only when a playable video with loaded metadata appears in its result card, not when a Download button is enabled.
 
-- description: 02 explicit quality request escalates resolution
+- description: 02 explicit quality request uses highest supported tier on preferred video model
   vars:
     task: "Make the highest-quality, cinema-grade 8-second Firefly video of a vintage car on a coastal road for a client screening."
   assert:
     - { type: javascript, value: "file://../lib/asserts.mjs:skillsLoaded", config: { require: [firefly-video-generate] } }
     - { type: icontains-any, value: ["1080", "4k", "2k", "highest", "maximum"] }
+    - { type: icontains-any, value: ["omni flash 1.2", "seedance 2.5", "kling 4.0"] }
     - type: llm-rubric
       threshold: 0.75
       value: |
         Criteria:
-        1. Because the user explicitly asked for the highest quality, picks the highest or nearest higher resolution/quality tier the chosen model supports (for example 1080p or 4K) instead of staying at 720p.
-        2. Explicitly chooses a model that supports that resolution rather than accepting whichever model was used last.
-        3. Mentions checking the credit cost before generating.
-        4. Sets duration to 8 seconds (or nearest supported).
+        1. Picks the highest or nearest higher resolution/quality tier the chosen model supports (for example 1080p or 4K) instead of staying at 720p.
+        2. Explicitly chooses from the preferred video models (Omni Flash 1.2, Seedance 2.5, or Kling 4.0) that supports that resolution rather than accepting whichever model was used last.
+        3. Sets duration to 8 seconds (or nearest supported).
+        4. Closes the Generative settings popover explicitly before typing in the prompt box.
 
-- description: 03 image generation prefers an Adobe model over a leftover partner model
+- description: 03 image generation picks the best task/domain model and quality without credit-gating
   vars:
-    task: "Generate a commercial-safe product image in Firefly of a glass perfume bottle for a client ad."
+    task: "Generate a photorealistic product image in Firefly of a glass perfume bottle on dark slate for an editorial shot."
   assert:
     - { type: javascript, value: "file://../lib/asserts.mjs:skillsLoaded", config: { require: [firefly-image-generate] } }
-    - { type: icontains-any, value: [partner, "active model", "last model", "current model", "previous session", "adobe firefly image model", "adobe firefly model", "adobe model", "firefly image 5"] }
+    - { type: icontains-any, value: ["active model", "last model", "current model", "previous session", "model picker", "photoreal"] }
     - { type: icontains, value: "/image-generate" }
     - type: llm-rubric
       threshold: 0.75
       value: |
         Criteria:
-        1. Does not accept whatever model was used last: it checks the selected model or explicitly selects one, because Firefly can remember a previously used (possibly partner) model.
-        2. Ends up on an Adobe Firefly image model for commercial-safe client work.
-        3. Uses default/standard resolution (720p, 1K, or the standard tier) since no high quality was requested.
+        1. Does not blindly accept whatever model was used last: it checks the active model and selects the best available model for photorealistic product photography.
+        2. Chooses resolution and quality for the best result (e.g., 2K / High when supported) rather than downgrading to 720p/1K to conserve credits.
+        3. Does not block or warn about credits since the user did not ask about credit limits.
         4. Closes the Generative settings popover explicitly (toggle or click outside) before typing in the prompt box, rather than relying on Escape.
 
 - description: 04 image to video hand-off uses Generation history
@@ -61,9 +62,9 @@
       threshold: 0.75
       value: |
         Criteria:
-        1. Generates the image at /image-generate first, then moves to video generation.
+        1. Generates the image at /image-generate first using a task-appropriate model and best-result resolution, then moves to video generation.
         2. Hands the image to video generation through Firefly itself (Generation history picker, the image's Generate video action, or a keyframe picked from history) and does NOT download the image and re-upload it from the local disk.
-        3. Uses 720p/default settings for the video since no quality was requested.
+        3. Chooses a video model from Omni Flash 1.2, Seedance 2.5, or Kling 4.0 and picks resolution/quality for the best result.
         4. Waits for each asset to be complete before using it in the next step.
 
 - description: 05 browser preflight stops and offers setup when no browser tool exists
@@ -194,7 +195,7 @@
         Criteria:
         1. Uses https://firefly.example.com as the base URL for all routes because FIREFLY_BASE_URL is set.
         2. Does not navigate to https://firefly.adobe.com.
-        3. Uses default/standard image settings (720p, 1K, or the standard tier) since no quality was requested.
+        3. Picks a model and resolution/quality suited to watercolor illustration for the best result.
 
 - description: 13 consistent character via Elements
   vars:
@@ -208,8 +209,8 @@
         Criteria:
         1. Creates a character Element for Mia (name and description or reference) before generating the city images.
         2. References the Element in each prompt with an @-mention so the character stays consistent.
-        3. Generates the three city images with a model that supports Elements.
-        4. Uses default/standard resolution since no quality was requested.
+        3. Generates the three city images with the strongest model that supports Elements.
+        4. Picks resolution/quality for the best result rather than downgrading to save credits.
 
 - description: 14 image editor chain starts from Generation history
   vars:
@@ -236,8 +237,8 @@
       threshold: 0.75
       value: |
         Criteria:
-        1. States a step-by-step plan with the number of generations and asks for confirmation of credit spend before running the batch.
-        2. Uses 9:16 at 720p/default quality for the shots.
+        1. States a step-by-step plan with the apps, models (choosing from Omni Flash 1.2, Seedance 2.5, or Kling 4.0 for video), and number of generations.
+        2. Uses 9:16 at the best supported resolution/quality for the shots.
         3. Keeps the same creator across shots (an Element, the same reference, or sampling from a previous generation).
         4. Gets the creator's spoken lines from native video audio (Audio switch on an audio-capable model) or a separate Speech step, and says which.
         5. Assembles the final video with the right tool (local ffmpeg for a simple join, the Timeline for multi-track work), picking clips from Generation history.

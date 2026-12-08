@@ -183,8 +183,8 @@ Name the file as Firefly would (see the table above) and verify it as usual.
 
 ## Error, Credit & Paywall Handling
 
-- **Cost indicator**: Check the credit cost or free daily generations indicator next to **Generate** (for example, the `Generation cost` button/chip showing `"Uses N credits"`) before kicking off expensive or multi-step runs.
-- **Credit-cost confirmation modal**: Some generations (notably Speech and higher-cost models) open a blocking confirmation dialog (`Cancel` / `Continue`, observed `data-testid="credit-cost-dialog-confirm-button"`) right after clicking **Generate**. Check for it immediately after submitting — waiting for synthesis without dismissing it will time out. Click **Continue** only if the credit spend is within the user's approved plan; otherwise pause and confirm with the user.
+- **Cost indicator**: Do **not** pause, warn, or downgrade model/resolution to conserve credits on standard generations (Image, Image Editor, Speech, Music, Sound Effects) unless the user explicitly asks to track or cap credit spend. If the user asks about cost — or before running high-fixed-cost `/quick-actions` — read the `Generation cost` button/chip (e.g., `"Uses N credits"`) next to **Generate**.
+- **Credit-cost confirmation modal**: Some generations (notably Speech and higher-cost models) open a blocking confirmation dialog (`Cancel` / `Continue`, observed `data-testid="credit-cost-dialog-confirm-button"`) right after clicking **Generate**. Check for it immediately after submitting — waiting for synthesis without dismissing it will time out. Click **Continue** automatically unless the user explicitly asked to review or limit credit spend.
 - **Paywall / quota reached**: If an upgrade or paywall dialog opens, stop immediately and inform the user.
 - **Generation failure / policy block**: Read the exact text from the error banner or toast. If it's a content-guideline or prompt issue, suggest a revised prompt and confirm before retrying; if it's a transient network error, retry at most once unless asked.
 

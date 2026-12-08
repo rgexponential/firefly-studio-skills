@@ -32,10 +32,11 @@ Additional routes reachable from Primary navigation when needed: `/quick-actions
 
 ## Multi-App Orchestration Workflow
 
-1. **Plan before spending credits & pick sensible defaults**:
+1. **Plan & pick the best model and quality for the task**:
    - **Single-asset request**: Execute directly after verifying settings.
-   - **Multi-app or multi-variation pipeline**: State a brief step-by-step plan (apps, models, prompts, settings, and number of generations) and confirm if the user did not already authorize batch credit spend.
-   - **Model & quality defaults**: Pick an appropriate model for each image/video task based on required capabilities (keyframes, Elements, references, style). Default to **`720p`** (`1K` on image models that size tiers as 512/1K/2K/4K; otherwise the standard resolution/effort); only step up to the nearest higher resolution, quality, or effort tier when the user explicitly asks for high quality or a specific tier.
+   - **Multi-app or multi-variation pipeline**: State a brief step-by-step plan (apps, models, prompts, settings, and number of generations). Do not pause to gate on credits for standard generations unless the user explicitly asks to limit/track credit spend or specifies a model/tier (still confirm high-fixed-cost `/quick-actions` runs).
+   - **Non-video generations (Image, Image Editor, Speech, Music, Sound Effects)**: Inspect the available models in the picker and choose the **best model appropriate to the task or domain** (e.g., photorealism vs. 3D realistic renders, typography, stylized art, Elements `@`-mentions, or target language/expressiveness) unless the user specifies a model. Choose **quality and resolution for the best result** appropriate to the deliverable. Do **not** worry about credits or downgrade model/resolution to save credits unless the user explicitly asks or specifies a model/tier.
+   - **Video generations (`/video-generate`)**: Unless the user specifies another model, choose between **Omni Flash 1.2**, **Seedance 2.5**, and **Kling 4.0** based on the required capabilities (keyframes, references/Elements, motion fidelity, native audio, duration, aspect ratio), and select resolution/quality for the best result.
 2. **Carry assets forward via Generation history (no download/re-upload)**:
    - Every image, edit, video, music track, speech clip, and sound effect generated in Firefly is automatically saved in **Generation history**.
    - Reuse prior Firefly outputs by picking them directly from **Generation history** (or using in-app **Edit** / **Generate video** / **Add to timeline** actions) — do **not** download and re-upload assets that already live in Firefly.

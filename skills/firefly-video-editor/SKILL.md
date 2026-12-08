@@ -51,7 +51,7 @@ State the chosen path in the plan; the user's preference always wins. The local 
    - Place clips on video/audio tracks, trim clip start/end edges, reorder sequence, and adjust audio levels or timing to match narration and music.
    - Preview playback using the player controls to verify pacing and transitions.
 7. **Export / Download**:
-   - Click **Download** in the outer page; the export popover opens **inside the editor iframe**. Choose **Resolution**/**Quality** only if the user asked (otherwise keep defaults, `720p`-class where offered), then click **Download video**.
+   - Click **Download** in the outer page; the export popover opens **inside the editor iframe**. Choose **Resolution**/**Quality** to match the source clips / best deliverable quality (or the user's requested setting), then click **Download video**.
    - Verify completion by waiting for the in-editor success message (e.g., "Your video is now downloading") **and** a new non-empty `.mp4`. The browser automation `download` event may never fire for this export, so also check the browser tool's output folder and the Downloads folder, then move the file into the session working directory (see **Guardrails**).
    - **Captions**: **Create captions from main track** works only when the speech is part of the main video track (for example clips with native **Audio**). With a voiceover on a separate audio track, the option stays disabled. In that case, either mux the voiceover into the video first (see [FFMPEG.md](FFMPEG.md) "Replace the soundtrack") and use that file as the main track, or tell the user to add captions in their publishing tool.
    - If the popover warns about an empty timeline, missing media, or media still processing, resolve that first instead of retrying.

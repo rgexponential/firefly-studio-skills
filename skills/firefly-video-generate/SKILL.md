@@ -20,21 +20,20 @@ Generate text-to-video and image-to-video clips at `<base-url>/video-generate` (
 1. **Inspect current settings**: Read the page accessibility snapshot to confirm video mode is active and check any pre-seeded keyframes or settings. Use **Clear all** to reset old prompts/keyframes (keeps the selected model).
 2. **Open Generative settings & choose a video model**:
    - Model, Aspect ratio, Resolution, Duration, and Audio live in the **Generative settings** popover (button named `Generative settings`; observed `data-testid="ugi-generative-settings-button"`). Check whether the popover is already open before clicking its toggle — see [REFERENCE.md](../firefly-studio/REFERENCE.md#spectrum-web-components--shadow-dom).
-   - Open the **Model** picker and inspect available **Adobe models** and **Partner models** in the portaled menu at page scope.
-   - **Check the active model first** — Firefly remembers the last model used, which may be a higher-cost **Partner model** from a previous session. Read the model name and credit cost before generating. Prefer an **Adobe Firefly model** for commercial or client work unless the user asks for a specific partner model or needs a capability only a partner model offers (then say so in the plan).
-   - Pick a model suited to the brief — match explicit model requests, or choose one that supports required capabilities (e.g., First/Last frame keyframes, references/Elements, requested duration, or native audio).
+   - Open the **Model** picker and inspect available models in the portaled menu at page scope.
+   - **Check the active model first** — Firefly remembers the last model used from a previous session, which may not be the right choice for the current clip.
+   - **Preferred video models**: Unless the user explicitly specifies another model, choose between **Omni Flash 1.2**, **Seedance 2.5**, and **Kling 4.0** (matching the exact label in the Model picker). Pick the one among those three that best fits the brief and required capabilities (e.g., First/Last frame keyframes, references/Elements, motion fidelity, requested duration, aspect ratio, or native audio).
    - Re-inspect controls after changing models — supported aspect ratios, resolutions, quality/effort modes, durations, audio options, and keyframe/reference slots depend on the chosen model.
 3. **Attach start/end keyframes or references (optional, for Image-to-Video)**:
    - Click **Add First frame** (and optionally **Add Last frame**) or **References (N)** to pick a generated or edited image directly from **Generation history** (no download/upload needed), reuse one seeded via **Generate video**, or upload an external local file.
    - **Sample from generation** (when offered in the keyframe/reference menu): starts an eyedropper that picks a frame from a result already in the feed — including **generated videos**, which keeps the same person, product, or room consistent across sequential clips. Scroll the target result card to the top of the viewport (`scrollIntoView({ block: 'start' })`) before clicking so the floating prompt bar does not cover it.
    - Some models do not allow **References** and **First/Last frames** together (or limit the number of each). If a slot disappears or is disabled after attaching one, choose the input that matters most or switch models.
    - Wait for the keyframe/reference thumbnail to finish attaching before generating (attaching a keyframe may force aspect ratio to `Auto`).
-4. **Configure video settings (default to `720p`)**:
-   - **Default to `720p` resolution** (and standard quality/effort) to conserve credits and render time.
-   - **Only** select a higher resolution, quality, or effort tier (e.g., `1080p`, `4K`, High/Pro) when the user explicitly asks for high quality or a specific resolution/quality — then pick the nearest option supported by the selected model.
+4. **Configure video settings for the best result**:
+   - Choose **Resolution** and quality/effort **for the best result** appropriate to the deliverable and supported by the selected model (e.g., `1080p` or the model's highest quality tier for final video; use `720p` only if the user asks for a quick draft or if `720p` is the best/only tier supported for the requested duration/controls).
    - Set **Aspect ratio** (e.g., `16:9`, `9:16`, `1:1`), **Duration**, and any camera motion or framing options requested by the user.
    - **Audio** (audio-capable models only): toggle the **Audio** switch (`role="switch"`, name `Audio`) on when the clip needs native sound — dialogue with lip sync, room tone, or ambience — which can replace a separate Speech or Sound Effects step. Write spoken lines in the prompt in quotes. Leave it off when music/voiceover will be added later on the Timeline.
-   - Close the popover explicitly (toggle the **Generative settings** button or click outside — `Escape` may close only an inner menu), confirm the inner pickers are gone, and check the summary chip (e.g., `9:16 • 720p • 8s`).
+   - Close the popover explicitly (toggle the **Generative settings** button or click outside — `Escape` may close only an inner menu), confirm the inner pickers are gone, and check the summary chip (e.g., `9:16 • 1080p • 8s`).
 5. **Enter the motion prompt**:
    - Focus the prompt textbox, clear existing text (`Control+A`/`Meta+A` + `Backspace`), and insert a clear description of subject motion, camera movement, and atmosphere.
 6. **Generate and wait for completion**:
