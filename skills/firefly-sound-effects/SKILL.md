@@ -23,7 +23,7 @@ Generate sound effects at `<base-url>/generate/sound-effects` (default `https://
    - Focus the **Prompt** textbox, use **Clear all** (or `Control+A`/`Meta+A` + `Backspace`) to clear existing text, and enter a specific acoustic description (e.g., *"Heavy wooden door creaking open slowly in a quiet stone hallway"*).
    - Toggle **Enhance prompt** on or off if shown and requested.
 3. **Set Duration** (after the prompt — the duration control is disabled until a prompt is entered):
-   - Prefer the **Duration** slider (`role="slider"`, `1`–`30` seconds, default `8s`): focus the thumb and use `Home`, `End`, `ArrowLeft` / `ArrowRight` until the readout shows the target.
+   - Prefer the **Duration** slider (`role="slider"`, `1`–`30` seconds, default `8s`): focus the thumb and use `Home`, `End`, `ArrowLeft` / `ArrowRight`, then **read back the visible duration readout** before clicking **Generate** — slider keypresses can leave the duration unchanged and emit ~1.4–1.5s clips.
    - Avoid typing into the `8s` readout textbox — it is masked with an `s` suffix, and select-all + typing can produce the wrong value (e.g., `3` became `30s`). If you must type, verify the readout afterwards and correct it with the slider.
 4. **Generate and wait**:
    - Click **Generate** and wait until the generating indicator clears and the **visible** result panel renders 4 variations with waveform players (or a video-synced preview when a video is attached).
@@ -31,7 +31,7 @@ Generate sound effects at `<base-url>/generate/sound-effects` (default `https://
 5. **Review and download**:
    - Always interact with the **visible** result container (desktop and mobile slots are both mounted).
    - **Download** sits inside each variation's **Audio actions** (`…`) menu (observed `data-testid="generate-sound-effects-more-actions-button"`), not as a standalone button. Avoid matching an unscoped `getByText('Download', { exact: true })`, which can resolve to the disabled top-level `data-testid="generate-sound-effects-download-button"` instead of a variation's menu item. Open `…` on the chosen variation (default the first) and choose the **visible** **Download** item only when a local file is needed. The file is a `.wav` (`Firefly_audio_<prompt>_variation<N>.wav`); move it into the session working directory (see **Guardrails**).
-   - **Fast reliable fallback (`blob:` URL)**: If clicking `generate-sound-effects-more-actions-button` does not expose a visible `role="menuitem"` in Shadow DOM, or the menu's **Download** produces no file, extract the variation directly from its visible `<audio>` player's already-loaded `blob:` URL via a temporary `<a download>` + `waitForEvent('download')` — see [Audio results — save from the player](../firefly-studio/REFERENCE.md#verifying-a-download).
+   - **Fast reliable fallback (`blob:` URL)**: If clicking `generate-sound-effects-more-actions-button` does not expose a visible `role="menuitem"` in Shadow DOM, or the menu's **Download** produces no file, extract the variation directly from its `<audio>` player's already-loaded `blob:` URL via a temporary `<a download>` + `waitForEvent('download')` — note that Sound Effects `<audio>` tags live inside Shadow DOM with `0×0` boxes, so omit `.filter({ visible: true })` and match by `readyState >= 1 && duration > 0`; see [Audio results — save from the player](../firefly-studio/REFERENCE.md#verifying-a-download).
 
 ## Guardrails
 

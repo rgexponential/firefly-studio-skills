@@ -67,6 +67,7 @@ Firefly is built with Adobe Spectrum Web Components (`sp-picker`, `sp-menu-item`
 - **Floating prompt bar occlusion**: The prompt bar floats over the bottom of the results feed. Before clicking a result card, thumbnail, or its toolbar, scroll it to the top of the viewport (`element.scrollIntoView({ block: 'start' })`) — `scrollIntoViewIfNeeded()` can leave it underneath the bar. If a click is intercepted, scroll again rather than force-clicking.
 - **Hidden duplicate copies — always target the visible one**: Firefly often mounts the same control more than once (desktop and mobile layouts, plus pre-rendered menus) and hides the extras with CSS. On the audio apps this covers the result panel **and** the prompt tag inputs, duration fields, **Generate**, and download menu items. `.first()` frequently resolves to a hidden copy and times out with "element is not visible". Filter every locator to visible elements (Playwright `locator.filter({ visible: true })`, `>> visible=true`, or `:visible`), and if a locator still matches several visible elements, scope it to the visible panel or open menu.
 - **Result cards are `role="article"` in a virtualized feed**: Feed cells on Image and Video Generate are elements with `role="article"`, not native `<article>` tags — use `getByRole('article')` (a CSS `article` selector can match nothing). The feed is **virtualized** and often keeps only a small window (e.g., ~3 cards) mounted in the DOM, so `articles.count() > beforeCount` can time out and `articles.last()` can select the wrong card in multi-generation loops. Identify the new card by snapshotting existing `img.src` (or `<video>` `src`) values before clicking **Generate** and matching an unseen `src` and/or the prompt's `<img alt>` prefix.
+- **Disabled `<overlay-trigger>` around `ugi-generate-button`**: After inserting prompt text, Spectrum may keep `disabled` on `ugi-generate-button` and its wrapping `<overlay-trigger>` briefly; clicking immediately can hang until timeout because `<overlay-trigger>` intercepts pointer events. Poll `btn.evaluate(el => el.hasAttribute('disabled'))` until it clears before clicking.
 
 ## Prompt & Script Entry
 
@@ -92,11 +93,11 @@ Never treat a mounted placeholder card or an enabled toolbar button as a finishe
 - **Images**: Snapshot existing `img.src` values before clicking **Generate**, then wait for loading spinners/gradient overlays to disappear **and** match the new card by an unseen `img.src` + `<img alt>` prefix (Firefly populates `alt` with the start of the prompt) with `complete === true && naturalWidth > 0`. Typical wait: 10–45 seconds.
 - **Videos**: Wait until a `<video>` element is mounted **inside the target result card** and its metadata has loaded (`readyState >= 1` and `duration > 0`). Do **not** use the **Download** button's enabled state — it can be enabled while the clip is still rendering. Typical wait: 45–180 seconds depending on model and duration.
 - **Image Editor edits**: Wait for the in-progress gradient overlay to disappear, the canvas to settle, and a new selected entry to appear in the **Media history** strip (the header title also updates to the edit). Typical wait: 10–60 seconds.
-- **Audio (Music, Speech, Sound Effects)**: Wait for the generating indicator to clear and the waveform player(s) + Download button(s) to become visible. Typical wait: 15–90 seconds.
+- **Audio (Music, Speech, Sound Effects)**: Wait for the generating indicator to clear and the waveform player(s) + Download button(s) to become visible. On Speech, some models (such as ElevenLabs v3) render a waveform player without a light-DOM `<audio>` tag — verify completion by checking that the processing message has cleared, a new entry appeared in the history carousel (`[aria-label="Carousel items"] [role="listitem"]`), and the visible **Download** button is enabled. Typical wait: 15–90 seconds.
 
 Poll with short intervals (2–5 seconds) using targeted locator checks rather than repeated full-page snapshots.
 
-**One generation per browser tool call**: Submit and wait for **at most one generation per `run_code` / browser tool call** (especially for 2K/4K images, video, or >1 minute music). Chaining multiple generations inside a single call risks hitting the ~60-second MCP request timeout (`McpError -32001`). If a tool call does time out while waiting, the page continues generating in the background — inspect the page for the finished result rather than clicking **Generate** again.
+**Avoid MCP timeouts on long waits (single wait or submit-batch → Grid view)**: Never wait for multiple generations inside a single `run_code` / browser tool call — chaining waits risks hitting the ~60-second MCP request timeout (`McpError -32001`). Either submit and wait for one generation per call, or for multi-image/video sets queue prompts ~2 seconds apart in one call and switch to **Grid view** in a follow-up call to verify decoded items and download via `media-grid-item-download` (`el.click()` avoids floating prompt-bar occlusion). If a tool call does time out while waiting, the page continues generating in the background — inspect the page for the finished result rather than clicking **Generate** again.
 
 **Re-runs on the same page**: When a page shows one result in place (audio apps, Quick actions, Image Editor), the previous output, its player, and its **Download** button stay mounted while the next run is generating, so "result visible" checks pass immediately on the old output. Before clicking **Generate** again, record something that identifies the current result (the result image/audio `src`, the variation count, or the newest card's position), and wait until it changes.
 
@@ -113,6 +114,8 @@ Single-purpose Quick action pages (for example a product-ad B-roll or text-to-sp
 ## Uploading Local Files
 
 Trigger the page's upload button (e.g., **Upload** → **Your device**, or a keyframe/reference drop zone) and attach the local file path through the browser's file-chooser handler. Verify the thumbnail preview appears before generating. Upload only files the user provides or files a control cannot take from **Generation history**.
+
+- **Playwright MCP file-chooser pitfall**: Calling `page.waitForEvent('filechooser')` inside a `run_code` call can hang because Playwright MCP intercepts native file choosers into its separate file-upload modal tool. Where a file `<input>` is mounted in the prompt bar (observed `input#file-input`), calling `setInputFiles(singleFilePath)` directly avoids the modal hang. Note that `input#file-input` is single-file only — attach multiple references one file at a time.
 
 ## Downloads (Always to the Session Working Directory)
 
@@ -163,13 +166,16 @@ Labels and test IDs are observed hints; find the equivalent control if they chan
 
 **No `download` event or no file**: Start waiting for the download **before** clicking, and allow up to a minute — Firefly often fetches the whole file before the browser download begins. Exports started inside an iframe or rendered client-side may not emit a browser automation `download` event at all. Wait for Firefly's in-app success message (for example "Your video is now downloading"), then look for the new file in the browser tool's output folder and the Downloads folder and move it as above. If the success message appears but no file arrives, the automated browser may have blocked or aborted the download: retry once, then check the browser's download list. If it still fails and your browser tool shows network requests, fetch the export's time-limited file URL directly into the working directory (e.g., `curl -L -o "<working dir>/<name>.mp4" "<url>"`) before it expires; otherwise ask the user to click the download in their own browser window and tell you where it saved.
 
-**Audio results — save from the player**: If a Music, Speech, or Sound effects download produces no file (first confirm you clicked the *visible* menu item), save the result straight from its visible `<audio>` player. Read its source with `locator.evaluate(a => a.currentSrc || a.src)`, then:
+**Audio results — save from the player**: If a Music, Speech, or Sound effects download produces no file (first confirm you clicked the *visible* menu item), save the result straight from its `<audio>` player. Note that `<audio>` elements on Music and Sound Effects often live inside Shadow DOM with `0×0` bounding boxes — both raw `document.querySelectorAll('audio')` and `.filter({ visible: true })` can miss them. Query via Playwright's shadow-piercing `page.locator('audio')` without `.filter({ visible: true })` (or walk open shadow roots) and pick the loaded element (`readyState >= 1 && duration > 0`) with an unseen `currentSrc || src`:
 
 - **`blob:` URL** (already loaded in the page): with the run-code tool, click a temporary link and save the download:
 
   ```js
-  const audio = page.locator('audio').filter({ visible: true }).nth(0); // pick the chosen variation
-  const src = await audio.evaluate(a => a.currentSrc || a.src);
+  const srcs = await page.locator('audio').evaluateAll(els =>
+    els.filter(a => (a.currentSrc || a.src) && a.readyState >= 1 && a.duration > 0)
+       .map(a => a.currentSrc || a.src)
+  );
+  const src = srcs[0]; // pick the chosen variation (or filter out previously seen URLs)
   const [d] = await Promise.all([
     page.waitForEvent('download'),
     page.evaluate(([url, name]) => { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); }, [src, '<name>.wav']),
