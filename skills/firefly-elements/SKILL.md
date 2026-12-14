@@ -22,10 +22,9 @@ Create, organize, and reference reusable **Characters**, **Locations**, and **Ob
    - Use the type filter picker to filter by **All**, **Character**, **Location**, **Object**, or **Samples**.
    - Use the sort/filter menu to sort by modified date or display name.
 3. **Create a new Element**:
-   - Click **Create** in the Elements panel.
-   - Pick reference image(s) directly from **Generation history** (no download/upload needed) or upload external local files via the file chooser.
-   - Enter a clear display name and choose the Element type (**Character**, **Object**, or **Location**).
-   - Submit and wait until the new Element card appears ready in the library.
+   - **From a result card (fastest)**: Click **Reuse as element** on a generated image's toolbar (observed `data-testid="toolbar-semantic-element-create"`) to promote it straight into a Character, Location, or Object Element.
+   - **From the Elements panel**: Click **Create**, pick reference image(s) directly from **Generation history** (no download/upload needed) or upload external local files via the file chooser, enter a clear display name, choose the type (**Character**, **Object**, or **Location**), and wait until the new Element card appears ready in the library.
+   - For multi-scene stories, create separate Elements per recurring **Character**, **Location** (e.g., exterior and interior separately), and key **Object** so prompts can mix and swap them cleanly across `/image-generate` and `/video-generate`.
 4. **Edit, use, or delete an Element**:
    - Hover over an Element card and open its **More actions** (`...`) menu to choose **Use** (inserts it into the active prompt), edit its details, or delete it.
 
