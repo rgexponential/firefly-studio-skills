@@ -11,7 +11,7 @@ Generate text-to-video and image-to-video clips at `<base-url>/video-generate` (
 
 > **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
 
-1. Navigate to `<base-url>/video-generate` (or enter via **Generate video** from an image in Image Generate / Image Editor).
+1. Navigate to `<base-url>/video-generate` (which preserves the active project context cleanly; avoid clicking hidden `ugi-generate-video-cta` mode toggles on `/image-generate`) or enter via a result card's **Generate video** button (`toolbar-media-generate-video`) to seed that image as the first frame.
 2. Wait until the prompt bar, **Generate** button, and account avatar are visible (expand the prompt bar if collapsed).
 3. Configure model, keyframes (optional), aspect ratio, resolution, and duration, enter the motion prompt, and click **Generate**.
 
@@ -32,7 +32,7 @@ Generate text-to-video and image-to-video clips at `<base-url>/video-generate` (
 4. **Configure video settings for the best result**:
    - Choose **Resolution** and quality/effort **for the best result** appropriate to the deliverable and supported by the selected model (e.g., `1080p` or the model's highest quality tier for final video; use `720p` only if the user asks for a quick draft or if `720p` is the best/only tier supported for the requested duration/controls).
    - Set **Aspect ratio** (e.g., `16:9`, `9:16`, `1:1`), **Duration**, and any camera motion or framing options requested by the user.
-   - **Audio** (audio-capable models only): toggle the **Audio** switch (`role="switch"`, name `Audio`) on when the clip needs native sound — dialogue with lip sync, room tone, or ambience — which can replace a separate Speech or Sound Effects step. Write spoken lines in the prompt in quotes. Leave it off when music/voiceover will be added later on the Timeline.
+   - **Audio** (audio-capable models only): toggle the **Audio** switch (`role="switch"`, name `Audio`) on when the clip needs native sound — dialogue with lip sync, room tone, or ambience — which can replace a separate Speech or Sound Effects step. Write spoken lines in the prompt in quotes. Leave it off when music/voiceover will be added later on the Timeline; note that some models still mux an AAC stream into the downloaded `.mp4` even with Audio off, so strip or mute it (`-an` / `muted`) during external assembly.
    - Close the popover explicitly (toggle the **Generative settings** button or click outside — `Escape` may close only an inner menu), confirm the inner pickers are gone, and check the summary chip (e.g., `9:16 • 1080p • 8s`).
 5. **Enter the motion prompt**:
    - Focus the prompt textbox, clear existing text (`Control+A`/`Meta+A` + `Backspace`), and insert a clear description of subject motion, camera movement, and atmosphere.
@@ -52,4 +52,5 @@ Generate text-to-video and image-to-video clips at `<base-url>/video-generate` (
 
 - **Downloads go to the session working directory**: the browser first saves to its Downloads folder or the browser tool's output folder (Playwright MCP: `.playwright-mcp/` or the path in `Downloaded file … to "…"`). That is not the destination: resolve the working directory (`pwd`) before clicking Download, move each file there without overwriting, confirm it is non-empty, and report its absolute path. See [Downloads](../firefly-studio/REFERENCE.md#downloads-always-to-the-session-working-directory).
 - Always double-check prompt, keyframes, and settings before clicking **Generate** because video runs use more generative credits.
+- Prefer generative video for organic character, environment, and ambient motion; for beats requiring strict screen-direction continuity or exact timed physics (where a video model may flip facing direction or add extra details), generate a clean background plate plus an isolated solid-chroma sprite in `firefly-image-generate` and animate in post.
 - Never stop polling prematurely during normal 1–3 minute video renders; only abort if an explicit error banner or paywall appears.
