@@ -20,16 +20,18 @@ Generate voiceovers and narration at `<base-url>/generate/speech` (default `http
 1. **Wait for the voice list to settle**:
    - After page load (and after switching **Model** or **Language**), wait until a voice is selected in the voice carousel before reading or changing voice selection.
 2. **Choose Model and Language**:
-   - Open the **Model** picker and choose the **best model appropriate for the target language, voice quality, and expressiveness/tone needs** (unless the user explicitly specifies a model). Do not downgrade model choice to conserve credits unless the user asks.
+   - Open the **Model** picker and choose the **best model appropriate for the target language, voice quality, and expressiveness/tone needs** (unless the user explicitly specifies a model). Clicking an inner `<button>` inside the Model combobox can fail to open the menu — click `[aria-label="Model"] [role="combobox"]` instead, then pick the menu item (for example, observed `data-testid="firefly-menu-item-tts-model-eleven-labs-v3-dnt"` for ElevenLabs v3). Do not downgrade model choice to conserve credits unless the user asks.
    - If a **Language** `combobox` (`Select a language`) is shown beside it — click the `combobox` itself rather than an inner button (clicking an inner button can toggle/close unexpectedly) — and choose the target language/locale explicitly rather than leaving it on **Auto detect**. After selection, the control's accessible text includes the chosen language (for example `"Hindi\nSelect a language"`). Note: some multilingual partner models (such as ElevenLabs v3) omit the Language combobox and infer the language directly from the script.
 3. **Select a Voice**:
    - Browse the voice carousel or click **View more** (on older builds **View all voices**) to expand the full voice list (searchable/filterable by characteristics such as gender, age, or style). It may open an inline panel with a **Go back** button rather than a `role="dialog"` modal.
+   - **Regional/accent search gotcha**: Searching country/accent names like `"Indian"` in **View more → Search voices** can return zero matches on models such as ElevenLabs v3 because voice names and descriptions often omit the country name (e.g., `Anika - Animated, Friendly and Engaging`, `Priyanka Sogam`). When selecting regional or Hinglish voices, clear the search box and scan the full **View more** list.
    - Select the requested voice and confirm it shows as active.
 4. **Set Speed & delivery sliders (optional)**:
    - Adjust the **Speed** slider (`role="slider"`, range `0.7`–`1.5`, default `1.0`) and any secondary delivery/pitch slider (`-3` to `+3`, default `0`) if shown and requested.
 5. **Enter the Script**:
    - Focus the **Script editor** textbox, clear any existing text (`Control+A`/`Meta+A` + `Backspace`), and type/insert the narration script so input events fire and enable **Generate**. For multi-character scripts, batching all lines for one character voice (separated by blank paragraph breaks `\n\n\n`) into one generation keeps voice timbre consistent and slices cleanly in post.
    - Stay within the character counter limit (e.g., `5000` chars).
+   - **Hinglish / Romanized pronunciation**: TTS models can mispronounce less-common Romanized Hindi words (for example `"kamra"` vs `"room"`). In Hinglish scripts, favor natural English or widely recognized Hinglish words over ambiguous Romanized spellings.
    - **Tone tags are model- and language-dependent.** Only insert `[tone]` tags when an **Add tone** control is visible, and insert them through it. If it is absent (e.g., Firefly Speech in locales such as Hindi exposes only **Add Text** / **Add Pause**), do not type bracketed tags — they may be read aloud. Shape delivery with punctuation, sentence breaks, **Add pause**, voice choice, and **Speed**.
    - Optionally pick a **"Try a sample"** script if the user wants a quick demo.
 6. **Generate and download**:

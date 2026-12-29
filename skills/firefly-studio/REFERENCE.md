@@ -52,7 +52,16 @@ Firefly's web UI evolves frequently. Locate controls in this order and never dep
 
 If a label, route, or test ID named in a skill is missing, take a fresh scoped snapshot, find the equivalent control by role/text, continue, and tell the user the UI differed from the skill so the skill can be updated.
 
-**Shadow DOM**: Playwright locators (`getByRole`, `getByText`, `getByTestId`, CSS locators) pierce open shadow roots, but raw `document.querySelectorAll(...)` / `textContent` inside `page.evaluate` do **not** — they silently miss content inside Firefly's web components. Prefer locators over in-page DOM scripting.
+**Shadow DOM**: Playwright locators (`getByRole`, `getByText`, `getByTestId`, CSS locators) pierce open shadow roots, but raw `document.querySelectorAll(...)` / `textContent` inside `page.evaluate` do **not** — they silently miss content inside Firefly's web components. Prefer locators over in-page DOM scripting. When matching multi-job result cards inside `page.evaluate` (for example on `/video-generate`, where `article.textContent` misses prompt text inside Shadow DOM), walk open shadow roots recursively:
+
+```js
+function getDeepText(node) {
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent || '';
+  let text = node.shadowRoot ? getDeepText(node.shadowRoot) : '';
+  for (const child of node.childNodes) text += ' ' + getDeepText(child);
+  return text.replace(/\s+/g, ' ').trim();
+}
+```
 
 **Iframes**: Some apps (notably the Timeline editor) render their workspace inside an embedded iframe. Use a frame locator for controls inside it; the outer shell (top navigation, top-level **Download**/**Share** triggers) stays in the main page.
 
@@ -136,7 +145,12 @@ Every download ends up in the **session working directory**: the directory your 
 | Browser tool | Where the browser saves it | How to get it into the working directory |
 | --- | --- | --- |
 | Playwright MCP | Its output folder — `--output-dir` if configured, otherwise `<workspace root>/.playwright-mcp/`. The click's tool result lists `Downloaded file <name> to "<path>"`. | Move the reported file into the working directory with a shell tool (`mv` / `Move-Item`). Without a shell tool, save it directly with the run-code tool: `const [d] = await Promise.all([page.waitForEvent('download'), <click the Download control>]); await d.saveAs('<absolute working dir>/' + d.suggestedFilename());` |
-| Built-in harness browser, Chrome DevTools MCP, computer use, or the user's own browser | The browser's default Downloads folder (`~/Downloads`, `%USERPROFILE%\Downloads`) | Find the newest file with the expected name/extension created after the click (ignore `.crdownload`/`.part` files until they finish) and move it into the working directory. |
+| VS Code integrated browser / built-in harness browser, Chrome DevTools MCP, computer use, or the user's own browser | The browser's default Downloads folder (`~/Downloads`, `%USERPROFILE%\Downloads`) | Clicking **Download** saves directly to `~/Downloads/` **without** firing Playwright's `page.waitForEvent('download')` (awaiting it will time out). See **Faster & reliable downloads** below, or poll `~/Downloads/` for the newest matching file created after the click (ignoring `.crdownload`/`.part`) and move it into the working directory. |
+
+**Faster & reliable downloads (especially in VS Code's integrated browser)**:
+
+- **Image & Video**: Instead of clicking **Download** and waiting for the browser's download manager (or fighting virtualized-feed scrolling), read the presigned `img.src` or `video.currentSrc` from the loaded result card and download it directly into the session working directory with `curl -sL -o "<working dir>/<filename>" "<url>"` (PowerShell: `Invoke-WebRequest -Uri "<url>" -OutFile "<working dir>\<filename>"`). Verify the file is non-empty and matches the expected media type.
+- **Speech, Music & Sound Effects**: Click the visible **Download** button (or trigger `<a download>` on the `<audio>` `blob:` URL) and **poll `~/Downloads/`** for the newly created file instead of awaiting `page.waitForEvent('download')`, then move it into the session working directory.
 
 If you cannot move files (no shell and no run-code tool), tell the user the exact path the browser saved to and ask them to move it.
 
@@ -168,7 +182,7 @@ Labels and test IDs are observed hints; find the equivalent control if they chan
 
 **Audio results — save from the player**: If a Music, Speech, or Sound effects download produces no file (first confirm you clicked the *visible* menu item), save the result straight from its `<audio>` player. Note that `<audio>` elements on Music and Sound Effects often live inside Shadow DOM with `0×0` bounding boxes — both raw `document.querySelectorAll('audio')` and `.filter({ visible: true })` can miss them. Query via Playwright's shadow-piercing `page.locator('audio')` without `.filter({ visible: true })` (or walk open shadow roots) and pick the loaded element (`readyState >= 1 && duration > 0`) with an unseen `currentSrc || src`:
 
-- **`blob:` URL** (already loaded in the page): with the run-code tool, click a temporary link and save the download:
+- **`blob:` URL** (already loaded in the page): with the run-code tool, click a temporary `<a download>` link. Under Playwright MCP, capture it with `page.waitForEvent('download')`; in VS Code's integrated browser (where `waitForEvent('download')` does not fire), trigger the `<a download>` click without `waitForEvent('download')` and poll `~/Downloads/` for `<name>.wav`, then move it into the working directory:
 
   ```js
   const srcs = await page.locator('audio').evaluateAll(els =>
@@ -176,6 +190,7 @@ Labels and test IDs are observed hints; find the equivalent control if they chan
        .map(a => a.currentSrc || a.src)
   );
   const src = srcs[0]; // pick the chosen variation (or filter out previously seen URLs)
+  // Playwright MCP:
   const [d] = await Promise.all([
     page.waitForEvent('download'),
     page.evaluate(([url, name]) => { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); }, [src, '<name>.wav']),
