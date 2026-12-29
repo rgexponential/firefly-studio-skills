@@ -13,7 +13,7 @@ Adobe Firefly provides two complementary video-editing surfaces, and basic assem
 | Generatively edit, modify specific frames of, or upscale a single generated clip | **Clip Video Editor** | Click **Edit** on a generated video result in `/video-generate` |
 | Basic assembly: join clips, image/slideshow + audio, add or mix music/voiceover/SFX, trim, fades | **Local ffmpeg** (if installed) | Shell commands in [FFMPEG.md](FFMPEG.md) |
 
-> **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
+> **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup instructions for the user to perform manually. Do not install dependencies or configure browser-control integrations as part of this skill.
 
 ## Choose the Assembly Path
 

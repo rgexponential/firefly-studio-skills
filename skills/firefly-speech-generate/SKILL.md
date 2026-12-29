@@ -9,7 +9,7 @@ Generate voiceovers and narration at `<base-url>/generate/speech` (default `http
 
 ## Quick Start
 
-> **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
+> **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup instructions for the user to perform manually. Do not install dependencies or configure browser-control integrations as part of this skill.
 
 1. Navigate to `<base-url>/generate/speech` (reusing an authenticated tab if open).
 2. Wait until the script textbox, model/language pickers, voice carousel (with an active selected voice), and **Generate** button finish loading.

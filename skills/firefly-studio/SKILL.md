@@ -9,7 +9,7 @@ Operate Adobe Firefly in a browser to fulfill end-to-end creative goals across F
 
 ## Quick Start
 
-0. **Verify the browser connection first**: Confirm a browser-control tool is available and can open the base URL. If not, stop, show the user the setup command for their harness/OS, and ask whether to set it up automatically — see [Browser Connection Preflight](REFERENCE.md#browser-connection-preflight).
+0. **Verify the browser connection first**: Confirm a browser-control tool is available and can open the base URL. If not, stop and show the user the setup instructions for their harness/OS to perform manually; do not install dependencies or configure the integration yourself — see [Browser Connection Preflight](REFERENCE.md#browser-connection-preflight).
 1. **Resolve base URL once, then keep it**: Default to `https://firefly.adobe.com`. Override only if the user gives a Firefly URL on another host or `FIREFLY_BASE_URL` is set — use that URL's origin (scheme + host). Every route in every app skill (`<base-url>/image-generate`, `/generate/music`, `/timeline`, …) stays on that **same origin** for the whole pipeline; never switch to the default host mid-run, because each host has its own sign-in session.
 2. **Open or reuse a browser tab** at the target route. Prefer reusing an existing Firefly tab — and, when several browser tools are available, the one already signed in on that origin — so the user's session persists.
 3. **Verify authentication**: If the page redirects to an Adobe sign-in screen or shows a **Sign in** button, pause and ask the user to sign in interactively in the browser. Never request, store, or type user passwords.
