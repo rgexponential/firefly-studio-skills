@@ -9,7 +9,7 @@ Generate text-to-video and image-to-video clips at `<base-url>/video-generate` (
 
 ## Quick Start
 
-> **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
+> **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup instructions for the user to perform manually. Do not install dependencies or configure browser-control integrations as part of this skill.
 
 1. Navigate to `<base-url>/video-generate` (which preserves the active project context cleanly; avoid clicking hidden `ugi-generate-video-cta` mode toggles on `/image-generate`) or enter via a result card's **Generate video** button (`toolbar-media-generate-video`) to seed that image as the first frame.
 2. Wait until the prompt bar, **Generate** button, and account avatar are visible (expand the prompt bar if collapsed).

@@ -173,7 +173,7 @@ These skills drive Adobe Firefly in a real browser so your agent can inspect the
 1. **VS Code / GitHub Copilot**: Built-in browser tools work immediately on macOS, Linux, and Windows with no extra MCP setup.
 2. **Playwright MCP (works in Claude Code, Copilot CLI, Codex, OpenCode, Cursor)**: Configure Playwright MCP with a persistent `--user-data-dir` so you **only sign in to Adobe once** across sessions. Requires Node.js 18+ (`node --version`).
 
-> **Automatic check:** Before any Firefly task, the skills verify that a browser-control tool is connected. If none is found, the agent stops, shows the setup command for your harness and OS, and **offers to configure it for you** (only with your consent). After setup, restart your agent session so the MCP server loads.
+> **Automatic check:** Before any Firefly task, the skills verify that a browser-control tool is connected. If none is found, the agent stops and shows the setup instructions for your harness and OS for **you to perform manually**. The skills do not install browser dependencies, edit agent/MCP configuration, or start supporting services. After setup, restart your agent session so the MCP server loads.
 >
 > **Paths in JSON/TOML:** Config files do not expand `~` or `$HOME`. Use an absolute path — `/Users/<you>/...` on macOS, `/home/<you>/...` on Linux, `C:\\Users\\<you>\\...` on Windows (backslashes escaped inside JSON/TOML strings).
 
@@ -297,7 +297,7 @@ The agent never installs ffmpeg without asking. Local assembly downloads the nee
 
 ## First-Run Verification
 
-1. **Check the browser connection**: Ask your agent: *"Check that you can control a browser for Adobe Firefly."* If it can't, it shows the setup command for your harness and offers to configure it for you.
+1. **Check the browser connection**: Ask your agent: *"Check that you can control a browser for Adobe Firefly."* If it can't, it shows the setup instructions for your harness for you to perform manually, then restart the agent session.
 2. **Sign in once**: Ask your agent: *"Open `https://firefly.adobe.com/image-generate` and check if I'm signed in."* If Firefly shows a **Sign in** button or Adobe sign-in screen, sign in interactively in the browser window — these skills never ask for, store, or type passwords.
 3. **Run a zero-credit smoke test**: *"In Firefly Image Generate, type 'Sunlit glass greenhouse' into the prompt box, verify the Generate button enables, then click Clear all."*
 4. **Run a real creative workflow**:
@@ -316,7 +316,7 @@ The agent never installs ffmpeg without asking. Local assembly downloads the nee
 ## Troubleshooting
 
 - **Prompted to sign in repeatedly**: Ensure your Playwright MCP config includes `--user-data-dir` with an **absolute** profile path (see [Browser Setup](#browser-setup-required)) so cookies persist between sessions.
-- **Agent reports no browser tool**: Add Playwright MCP for your harness (see [Browser Setup](#browser-setup-required)) or let the agent configure it when it offers, then restart the agent session. Run `./install.sh --doctor` (or `.\install.ps1 -Doctor`) to confirm Node.js/`npx` are available.
+- **Agent reports no browser tool**: Manually add Playwright MCP for your harness (see [Browser Setup](#browser-setup-required)), then restart the agent session. Run `./install.sh --doctor` (or `.\install.ps1 -Doctor`) to confirm Node.js/`npx` are available.
 - **Elements button or `@`-mentions not visible**: Switch to a model that supports Element references first — Elements controls hide when the active model does not support them.
 - **Downloaded file not in the working directory**: Check `.playwright-mcp/` in your workspace and your Downloads folder. If the agent had no shell or run-code tool it cannot move files and will tell you where the browser saved them.
 - **Timeline shows "Try sign-in again"**: `/timeline` requires an active signed-in Adobe session; sign in interactively and refresh the tab.

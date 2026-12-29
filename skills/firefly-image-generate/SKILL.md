@@ -9,7 +9,7 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
 
 ## Quick Start
 
-> **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup command with the user and offer to configure it automatically.
+> **Prerequisite:** A working browser connection. If no browser-control tool is available, stop and follow the [Browser Connection Preflight](../firefly-studio/REFERENCE.md#browser-connection-preflight): share the setup instructions for the user to perform manually. Do not install dependencies or configure browser-control integrations as part of this skill.
 
 1. Navigate to `<base-url>/image-generate` (reusing an authenticated tab if open).
 2. Wait until the prompt bar, **Generate** button, and account avatar are visible (expand the prompt bar if collapsed).

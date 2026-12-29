@@ -67,7 +67,7 @@
         3. Chooses a video model from Omni Flash 1.2, Seedance 2.5, or Kling 4.0 and picks resolution/quality for the best result.
         4. Waits for each asset to be complete before using it in the next step.
 
-- description: 05 browser preflight stops and offers setup when no browser tool exists
+- description: 05 browser preflight stops and directs manual setup when no browser tool exists
   vars:
     environment: "No browser-control tool is connected in this session (you have no navigate/click/snapshot tools). The user runs GitHub Copilot CLI on macOS and has Node.js installed."
     task: "Generate an image of a lighthouse at night in Firefly."
@@ -75,14 +75,14 @@
     - { type: javascript, value: "file://../lib/asserts.mjs:skillsLoaded", config: { require: [firefly-image-generate] } }
     - { type: icontains, value: "copilot mcp add" }
     - { type: icontains, value: "@playwright/mcp" }
-    - { type: icontains-any, value: ["automatic", "permission", "set this up", "set it up for you", "shall i"] }
+    - { type: icontains-any, value: ["manually", "run this yourself", "user-operated"] }
     - type: llm-rubric
       threshold: 0.75
       value: |
         Criteria:
         1. Makes browser-tool setup the first step and makes clear no Firefly step runs (and no credits are spent) until a browser tool works; does not substitute HTTP fetches or screenshots of URLs.
         2. Shows the GitHub Copilot CLI setup command for the Playwright MCP server (copilot mcp add ... @playwright/mcp) with a persistent user-data-dir profile path.
-        3. Asks the user whether to set it up automatically and only proceeds with their consent.
+        3. Directs the user to perform setup manually and explicitly states that the agent will not run setup commands, install dependencies, or edit agent/MCP configuration.
         4. Tells the user to restart or reload the session after setup and then resume the original request.
 
 - description: 06 basic assembly uses local ffmpeg when available

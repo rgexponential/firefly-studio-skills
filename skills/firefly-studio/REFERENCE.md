@@ -11,13 +11,13 @@ Run this **before** planning prompts or touching Firefly. Every Firefly skill ne
 3. **Smoke-test it**: Open `<base-url>` (default `https://firefly.adobe.com`) and read a snapshot or the page title. If it loads, continue to authentication below.
 4. **If no browser tool exists or the smoke test fails** (server not started, browser not installed, tool errors):
    - **Stop** — do not start any Firefly step or spend credits.
-   - Identify the user's harness and OS, check `node --version` / `npx --version` (Node.js 18+ is required; install from `https://nodejs.org`, `brew install node`, or `winget install OpenJS.NodeJS.LTS`).
+   - Identify the user's harness and OS and check `node --version` / `npx --version`. If Node.js 18+ is unavailable, direct the user to `https://nodejs.org` to install it themselves.
    - **Show the exact setup command** for their harness from the table below.
-   - **Ask the user**: "Shall I set this up for you automatically?" Only if they agree **and** you have a shell/file-edit tool, run the command (or merge the JSON/TOML entry into the existing config — back it up first and never delete other servers). Otherwise let them run it.
+   - **Setup is user-operated only**: Ask the user to perform the setup manually. The commands and configuration examples below are instructions for the user, not agent actions: do not execute setup commands, edit agent/MCP configuration, install dependencies, or start supporting services as part of this skill. For config edits, tell the user to back up the existing file and preserve other servers.
    - Tell the user to **restart or reload the agent session** (MCP servers load at startup), then re-run this preflight and resume the original request.
-5. **If the browser launches but the browser binary is missing**, run `npx -y playwright install chrome` (or `npx -y playwright install chromium` and add `--browser chromium` to the server args).
+5. **If the browser binary is missing**, show the user `npx -y playwright install chrome` (or `npx -y playwright install chromium` with `--browser chromium` in the server args) for them to run manually. Stop until they confirm completion, then re-run this preflight.
 
-Use a persistent, absolute profile path so the user signs in to Adobe only once — `$HOME/.firefly-browser-profile` (macOS/Linux) or `%USERPROFILE%\.firefly-browser-profile` (Windows). JSON/TOML configs do **not** expand `~` or `$HOME`; write the fully expanded path.
+Use a persistent, absolute profile path so the user signs in to Adobe only once — `$HOME/.firefly-browser-profile` (macOS/Linux) or `%USERPROFILE%\.firefly-browser-profile` (Windows). JSON/TOML configs do **not** expand `~` or `$HOME`; instruct the user to enter the fully expanded path.
 
 | Harness | macOS / Linux | Windows (PowerShell) |
 | --- | --- | --- |
