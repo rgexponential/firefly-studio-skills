@@ -18,11 +18,12 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
 ## Workflow
 
 1. **Inspect current settings**: Read the page accessibility snapshot to see the active model, aspect ratio, resolution/quality, and any attached references. Use **Clear all** if prior references or settings would interfere (note: **Clear all** keeps the selected model).
-2. **Open Generative settings & choose the best model for the task/domain**:
+2. **Open Generative settings & choose the best model first**:
+   - **Hard order of operations**: **pick the model first, attach references second, and set/re-verify aspect ratio & resolution third.** Switching models after attaching a reference triggers `"Unsupported references were removed"` and drops attached references.
    - Model, Aspect ratio, and Resolution live in the **Generative settings** popover (button named `Generative settings`; observed `data-testid="ugi-generative-settings-button"`). It toggles, so click it only if the inner pickers are not already visible — see [REFERENCE.md](../firefly-studio/REFERENCE.md#spectrum-web-components--shadow-dom).
    - Open the **Model** picker and inspect available **Adobe models** and **Partner models** at page scope.
    - **Check the active model first** — Firefly remembers the last model used from a previous session, which may not be the best fit for the current prompt.
-   - Unless the user explicitly specifies a model (or asks for a commercially safe Adobe-only model), select the **best model appropriate to the task or domain**:
+   - Unless the user explicitly specifies a model (or asks for a commercially safe Adobe-only model), select the **best model appropriate to the task or domain** — inspect the picker for the latest top-tier partner models (for example **GPT Image 2.6 Sunburst**, **Gemini Nano Banana 2.1**, **Muse Image 2**) rather than settling for older defaults:
      - **Photorealistic scenes, portraits, or editorial photography**: choose the strongest photorealism-oriented model available in the picker.
      - **3D realistic renders, product visuals, or material/architectural lighting**: choose a model that excels at 3D realism and crisp material/lighting fidelity.
      - **Typography / text-in-image / graphic design**: choose a model strong at accurate text rendering and layout.
@@ -30,12 +31,13 @@ Generate and iterate on images at `<base-url>/image-generate` (default `https://
      - **Elements (`@`-mentions) or image-reference workflows**: choose the strongest model that supports those reference controls.
    - **Do not worry about credits** or avoid partner models to save credits unless the user explicitly asks about credit limits or specifies a model.
    - Re-check available settings after switching models, since resolution, quality/effort, aspect ratio, and reference support vary by model.
-3. **Set aspect ratio, resolution, and quality for the best result**:
-   - Open the **Aspect ratio** picker (observed `data-testid="ugi-aspect-ratio-picker"`) and choose the requested ratio (e.g., `16:9`, `1:1`, `9:16`, `4:3`, `3:4`). Note: attaching or swapping a reference image may reset **both** Aspect ratio (to `Auto`) and **Resolution** (e.g., `2K` → `1K`) — always re-verify both in the summary chip after changing references.
-   - Choose **resolution and quality/effort for the best result** appropriate to the deliverable (for example, `2K` / High / Ultra when supported — especially for final assets, print, or `1080p`+ video stills that will be panned/zoomed). Generate one full-frame image per scene rather than packing multiple shots into 2×2 grid sheets. Do **not** downgrade to `720p`/`1K` drafts to conserve credits unless the user explicitly asks for fast drafts, a lower resolution, or credit limits.
-4. **Attach references or Elements (optional)**:
+3. **Attach references or Elements (optional)**:
    - For multi-scene stories on Elements-capable models, prefer typed Semantic Elements (**Character**, **Location**, **Object**) referenced as inline `@`-mention pills (create from the **Elements** panel or a result card's **Reuse as element** button, observed `data-testid="toolbar-semantic-element-create"` — see `firefly-elements`) so you can swap locations without bleeding backgrounds or losing characters/props.
    - Use **References (N)** in the prompt bar to pick existing images directly from **Generation history** (no download/upload needed) or upload external local files (note: `input#file-input` accepts one file at a time) — ideal as a per-location anchor fallback on models without Elements support, or for exact same-camera match-cuts.
+   - **Surroundings continuity**: When generating multiple scenes with the same character in a new setting (e.g., placing someone from an outdoor reference photo into a living room), anchor Scene 2+ to the *first generated indoor image* rather than the original outdoor photo so backgrounds, props, and lighting stay consistent across scenes.
+4. **Set & re-verify aspect ratio, resolution, and quality for the best result**:
+   - Open the **Aspect ratio** picker (observed `data-testid="ugi-aspect-ratio-picker"`) and choose the requested ratio (e.g., `16:9`, `1:1`, `9:16`, `4:3`, `3:4`). Note: attaching or swapping a reference image may reset **both** Aspect ratio (to `Auto`) and **Resolution** (e.g., `2K` → `1K`) — always re-verify both in the summary chip after changing references.
+   - Choose **resolution and quality/effort for the best result** appropriate to the deliverable (for example, `2K` / High / Ultra when supported — especially for final assets, print, or `1080p`+ video stills that will be panned/zoomed). Generate one full-frame image per scene rather than packing multiple shots into 2×2 grid sheets. Do **not** downgrade to `720p`/`1K` drafts to conserve credits unless the user explicitly asks for fast drafts, a lower resolution, or credit limits.
 5. **Enter the prompt**:
    - Focus the prompt textbox (`Describe what you want to generate`), clear any existing draft (`Control+A`/`Meta+A` + `Backspace`), and insert the prompt text. Poll until `ugi-generate-button` no longer has the `disabled` attribute before clicking (otherwise Spectrum's wrapping `<overlay-trigger disabled>` intercepts pointer events).
 6. **Generate and wait for completion**:
